@@ -1,8 +1,8 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke-Logo"></p>
+<p align="center"><img src="crates/app/assets/brand/triplef.svg" width="96" alt="TripleF-Logo"></p>
 
-<h1 align="center">Arke</h1>
+<h1 align="center">TripleF</h1>
 
-<p align="center"><b>Ein Dateimanager für Windows, der nie hängt.</b><br>
+<p align="center"><b>Find files fast.</b><br>
 GPU-gerendert, in Rust geschrieben, eine kleine exe.</p>
 
 <p align="center">

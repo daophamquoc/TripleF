@@ -796,7 +796,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
             .filter_map(|path| Some((path.clone(), self.open(path, sort).err()?)))
             .collect()
     }
-    /// Whether the system opens `path`, a file, with this Arke: its type's default program is
+    /// Whether the system opens `path`, a file, with this TripleF: its type's default program is
     /// Arke's own exe (#913). Handing such a file to [`Self::open`] only starts Arke with it again,
     /// so it is never handed over. Background thread.
     fn opens_with_arke(&self, path: &Path) -> bool {

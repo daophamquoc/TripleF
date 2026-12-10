@@ -6,7 +6,7 @@
 //!   Only resource checks are skipped: the app defers a rebuild in battery saver, which would make
 //!   the benchmark wait forever.
 //! - The index is written to a fresh folder under `%TEMP%` that is deleted afterwards. The user's
-//!   real index, settings and logs (`%APPDATA%\Arke`, `%LOCALAPPDATA%\Arke`) are never touched.
+//!   real index, settings and logs (`%APPDATA%\TripleF`, `%LOCALAPPDATA%\TripleF`) are never touched.
 //! - Headless: no window, tray or single-instance pipe, so a running Arke is left alone. Logging
 //!   is off unless `RUST_LOG` is set, then it goes to stderr.
 //! - Release builds are GUI programs without a console, so the report goes to the console of the
@@ -30,7 +30,7 @@ use parking_lot::Mutex;
 use crate::settings::Settings;
 
 /// Temp folder name prefix; the process id follows so concurrent runs don't collide.
-const TEMP_PREFIX: &str = "arke-bench-index-";
+const TEMP_PREFIX: &str = "triplef-bench-index-";
 
 /// Why the benchmark could not run.
 #[derive(Debug, thiserror::Error)]
@@ -161,7 +161,7 @@ fn measure() -> Result<Report, BenchError> {
     })
 }
 
-/// `<base>\arke-bench-index-<pid>`.
+/// `<base>\triplef-bench-index-<pid>`.
 fn temp_dir_in(base: &Path, pid: u32) -> PathBuf {
     base.join(format!("{TEMP_PREFIX}{pid}"))
 }
@@ -540,11 +540,11 @@ mod tests {
     fn temp_folders_are_per_process_and_recognized_later() {
         let base = Path::new(r"C:\Users\me\AppData\Local\Temp");
         let dir = temp_dir_in(base, 4242);
-        assert_eq!(dir, base.join("arke-bench-index-4242"));
+        assert_eq!(dir, base.join("triplef-bench-index-4242"));
         let name = dir.file_name().and_then(|n| n.to_str()).unwrap();
         assert_eq!(leftover_pid(name), Some(4242));
-        assert_eq!(leftover_pid("arke-bench-index-"), None);
-        assert_eq!(leftover_pid("arke-bench-index-x1"), None);
+        assert_eq!(leftover_pid("triplef-bench-index-"), None);
+        assert_eq!(leftover_pid("triplef-bench-index-x1"), None);
         assert_eq!(leftover_pid("Arke"), None);
     }
 

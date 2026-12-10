@@ -635,7 +635,7 @@ fn browse_buttons_apply_the_chosen_file(cx: &mut TestAppContext) {
     assert_eq!(request.patterns, "*.exe");
 }
 
-/// Settings › About › Remove Arke: the confirmation opens over the page, "Keep my settings"
+/// Settings › About › Remove TripleF: the confirmation opens over the page, "Keep my settings"
 /// toggles, and Esc closes it without removing anything.
 #[cfg(windows)]
 #[gpui::test]

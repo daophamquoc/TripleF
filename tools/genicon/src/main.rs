@@ -1,17 +1,15 @@
-//! Generates Arke's icons:
+//! Generates TripleF's icons:
 //!
 //!   cargo run -p genicon
 //!
-//! Reads `crates/app/assets/brand/arke.svg` (large sizes, detailed) and `arke-small.svg` (40 px
-//! and below: solid, no gradients or shadows, aligned to a 32 px grid so the taskbar and
-//! notification area stay crisp), and writes
-//! - `crates/app/assets/brand/arke.ico`: the exe icon (taskbar, title bar, Explorer), multi-size
-//! - `crates/app/assets/brand/arke-32.png`: the sidebar mark (16 px at 2x, small design)
-//! - `crates/app/assets/brand/arke-96.png`: the About page mark (48 px at 2x)
+//! Reads `crates/app/assets/brand/triplef.svg` and writes
+//! - `crates/app/assets/brand/triplef.ico`: the exe icon (taskbar, title bar, Explorer), multi-size
+//! - `crates/app/assets/brand/triplef-32.png`: the sidebar mark (16 px at 2x)
+//! - `crates/app/assets/brand/triplef-96.png`: the About page mark (48 px at 2x)
 //! - `installer/wizard-*.bmp`: the installer's images (`installer/arke.iss`) at 100%-200% scaling,
 //!   32-bit with transparency so the wizard's light and dark backgrounds show through
 //!
-//! The outputs are committed; rerun only after changing the SVGs.
+//! The outputs are committed; rerun only after changing the logo.
 
 #![expect(
     clippy::print_stdout,
@@ -25,9 +23,6 @@ use resvg::{tiny_skia, usvg};
 
 /// Sizes Windows uses (16/24/32/48 at 100%-300% scaling, plus large icons).
 const ICO_SIZES: [u32; 10] = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256];
-/// Below this size the small variant is used.
-const SMALL_MAX: u32 = 40;
-
 fn render(tree: &usvg::Tree, size: u32) -> tiny_skia::Pixmap {
     let mut pixmap = tiny_skia::Pixmap::new(size, size).expect("pixmap");
     let scale = size as f32 / tree.size().width().max(tree.size().height());
@@ -72,22 +67,20 @@ fn main() {
         let svg = std::fs::read(root.join(name)).expect("read SVG");
         usvg::Tree::from_data(&svg, &usvg::Options::default()).expect("parse SVG")
     };
-    let tree = load("arke.svg");
-    let small = load("arke-small.svg");
+    let tree = load("triplef.svg");
 
     let mut dir = ico::IconDir::new(ico::ResourceType::Icon);
     for size in ICO_SIZES {
-        let pixmap = render(if size <= SMALL_MAX { &small } else { &tree }, size);
+        let pixmap = render(&tree, size);
         let image = ico::IconImage::from_rgba_data(size, size, straight_rgba(&pixmap));
         dir.add_entry(ico::IconDirEntry::encode(&image).expect("encode icon"));
     }
-    let file = std::fs::File::create(root.join("arke.ico")).expect("write arke.ico");
-    dir.write(file).expect("write arke.ico");
+    let file = std::fs::File::create(root.join("triplef.ico")).expect("write triplef.ico");
+    dir.write(file).expect("write triplef.ico");
 
-    // In-app marks at 2x: the sidebar's 16 px mark uses the small design, the About page's 48 px
-    // mark the detailed one.
-    for (name, source, size) in [("arke-32.png", &small, 32), ("arke-96.png", &tree, 96)] {
-        let png = render(source, size);
+    // In-app marks at 2x for the sidebar and the About page.
+    for (name, size) in [("triplef-32.png", 32), ("triplef-96.png", 96)] {
+        let png = render(&tree, size);
         let image = ico::IconImage::from_rgba_data(size, size, straight_rgba(&png));
         let file = std::fs::File::create(root.join(name)).expect("write PNG");
         image.write_png(file).expect("write PNG");

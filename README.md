@@ -1,13 +1,18 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke logo"></p>
+<p align="center"><img src="crates/app/assets/brand/triplef.svg" width="96" alt="TripleF logo"></p>
 
-<h1 align="center">Arke</h1>
+<h1 align="center">TripleF</h1>
 
-<p align="center"><b>A file explorer for Windows that never freezes.</b><br>
+<p align="center"><b>Find files fast.</b><br>
 GPU-rendered, written in Rust, one small exe.</p>
 
+TripleF is based on [Arke](https://github.com/Koimsurai/Arke). TripleF releases are published through its own GitHub repository.
+
+Build and run TripleF on Windows with `cargo triplef`. The executable is `target/debug/TripleF.exe`.
+TripleF uses separate settings, shortcuts, credentials and search service from Arke. Turn off Arke's folder integration before enabling TripleF's folder integration, because Windows shares those commands.
+
 <p align="center">
-  <a href="https://github.com/Koimsurai/Arke/releases"><img src="https://img.shields.io/github/v/release/Koimsurai/Arke?label=version&color=c2410c" alt="Latest release"></a>
-  <a href="https://github.com/Koimsurai/Arke/stargazers"><img src="https://img.shields.io/github/stars/Koimsurai/Arke?style=flat&label=stars&color=c2410c" alt="GitHub stars"></a>
+  <a href="https://github.com/daophamquoc/TripleF/releases"><img src="https://img.shields.io/github/v/release/daophamquoc/TripleF?label=version&color=c2410c" alt="Latest release"></a>
+  <a href="https://github.com/daophamquoc/TripleF/stargazers"><img src="https://img.shields.io/github/stars/daophamquoc/TripleF?style=flat&label=stars&color=c2410c" alt="GitHub stars"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-c2410c" alt="Windows 10 and 11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-c2410c" alt="AGPL-3.0"></a>
 </p>
@@ -21,19 +26,18 @@ GPU-rendered, written in Rust, one small exe.</p>
 
 <div align="center">
 
-### Download
+### Download TripleF
 
 | | x64 | ARM64 |
 | --- | --- | --- |
-| **Installer** | [arke-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-setup.exe) | [arke-arm64-setup.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64-setup.exe) |
-| **Portable** | [arke.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke.exe) | [arke-arm64.exe](https://github.com/Koimsurai/Arke/releases/latest/download/arke-arm64.exe) |
+| **Installer** | [TripleF-setup.exe](https://github.com/daophamquoc/TripleF/releases/latest/download/TripleF-setup.exe) | [TripleF-arm64-setup.exe](https://github.com/daophamquoc/TripleF/releases/latest/download/TripleF-arm64-setup.exe) |
+| **Portable** | [TripleF.exe](https://github.com/daophamquoc/TripleF/releases/latest/download/TripleF.exe) | [TripleF-arm64.exe](https://github.com/daophamquoc/TripleF/releases/latest/download/TripleF-arm64.exe) |
 
-[All releases](https://github.com/Koimsurai/Arke/releases) · [Scoop](#install)
+[All TripleF releases](https://github.com/daophamquoc/TripleF/releases)
 
 </div>
 
-> [!IMPORTANT]
-> Arke is published only here on [GitHub Releases](https://github.com/Koimsurai/Arke/releases) and through the [Scoop bucket](https://github.com/Koimsurai/scoop-bucket), with a mirror on [SourceForge](https://sourceforge.net/projects/arke/). Other download sites aren't run by me, and their files don't match the official releases; `arke-explorer.com` and `github.com/arke-file-explorer` [serve malware](https://github.com/Koimsurai/Arke/issues/1034). Every release lists SHA-256 checksums to check against, and Arke never asks for administrator rights when it first starts.
+> TripleF checks for updates on [GitHub Releases](https://github.com/daophamquoc/TripleF/releases). Releases include SHA-256 checksums and Minisign signatures.
 
 <table align="center">
   <tr>
@@ -44,7 +48,7 @@ GPU-rendered, written in Rust, one small exe.</p>
   </tr>
 </table>
 
-## Why Arke
+## Why TripleF
 
 - **It stays responsive.** Listing, sorting, thumbnails, search and file operations all run off the UI
   thread. An offline network share or a folder with 100,000 files doesn't stop you from scrolling,
@@ -111,22 +115,12 @@ If Arke is useful to you, a ⭐ on GitHub helps other people find it.
 
 ## Install
 
-Both downloads are the same Arke, with the same features and updates:
+Download the installer or standalone executable from [TripleF Releases](https://github.com/daophamquoc/TripleF/releases).
 
-- **Installer**: adds Arke to the Start menu and to Settings › Apps, for your account without
-  administrator approval, or for all users.
-- **Portable**: a single exe that runs from any folder. Settings › About and updates › **Remove Arke
-  from this PC** removes it.
+- **Installer** adds TripleF to the Start menu and Windows Settings.
+- **Portable** runs directly from its executable.
 
-With [Scoop](https://scoop.sh), which then keeps it up to date:
-
-```bash
-scoop bucket add arke https://github.com/Koimsurai/scoop-bucket
-scoop install arke/arke
-```
-
-Arke checks GitHub for a new version about once an hour and installs only files signed with its own
-key. The exes aren't code-signed for Windows, so SmartScreen may ask for confirmation the first time.
+TripleF checks GitHub Releases for updates and verifies the signature before installation.
 
 ## FAQ
 

@@ -15,7 +15,7 @@ use crate::{
     workspace,
 };
 
-/// Drives removed, locked or dismounted from outside Arke: watchers on them were already closed
+/// Drives removed, locked or dismounted from outside TripleF: watchers on them were already closed
 /// on the notification thread (`platform/src/windows/devnotify.rs`); here every window moves its tabs off the drive.
 /// A drive plugged in or pulled out also has every sidebar read its drives again.
 pub(crate) fn follow_drive_removals(cx: &mut App, remotes: Arc<arke_remote::Remotes>) {
@@ -250,7 +250,7 @@ pub(crate) fn follow_win_e_hook(
             // Logged here rather than in the hook, which must answer Windows at once. Only this
             // key is ever logged.
             log::info!("Win+E hook: took Win+E");
-            // Like starting Arke: where Settings › "New windows open to" says, last tabs
+            // Like starting TripleF: where Settings › "New windows open to" says, last tabs
             // included (#73); in single window mode, a tab there.
             cx.update(|cx| open_fresh(cx, &services, Instant::now()));
         }

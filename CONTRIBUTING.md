@@ -68,7 +68,7 @@ Ground rules for the code:
 - "Report a problem" passes the log through `arke_core::scrub`, which hides the profile folder,
   account, computer and server names. Still never log passwords or file contents.
 - Tests must not touch real user files; use `FakeFs` or a temp directory made with the `tempfile` crate (`tempfile::tempdir()`, deleted on drop, also when a test panics), not a name of your own under `%TEMP%`.
-- Files under `%APPDATA%\Arke` and `%LOCALAPPDATA%\Arke` are located only through `crates/platform/src/paths.rs`.
+- Files under `%APPDATA%\TripleF` and `%LOCALAPPDATA%\TripleF` are located only through `crates/platform/src/paths.rs`.
 - Calls into the operating system go in `crates/platform` (arke-platform), one module per system
   (`windows` so far). It never depends on arke-app or GPUI: what it needs of the app (settings,
   translated words, the version) is passed in, and the text users see for its errors is the app's
@@ -127,8 +127,8 @@ The release workflow fails if the tag isn't the version xtask would publish (the
 version for stable, the next version plus `-rc.N` for an RC). Tests and the build run with a
 read-only token; only the final job, which uploads what was built, can write to the repo.
 
-`cargo xtask build <nightly|rc|stable>` packages locally into `dist/` (`arke-<version>.exe` for
-x64 and `arke-<version>-arm64.exe`, each with a `.sha256` used by the updater, release notes and
+`cargo xtask build <nightly|rc|stable>` packages locally into `dist/` (`TripleF-<version>.exe` for
+x64 and `TripleF-<version>-arm64.exe`, each with a `.sha256` used by the updater, release notes and
 `THIRD_PARTY_LICENSES.md`). It first regenerates `THIRD_PARTY_LICENSES.md`, the full license texts
 of everything in the exe, with [cargo-about](https://github.com/EmbarkStudios/cargo-about)
 (`cargo install cargo-about --locked --features cli`; `about.toml` mirrors the `deny.toml`
@@ -138,6 +138,6 @@ ARM64 needs the MSVC ARM64 build tools; `--arch x64` builds only x64. `cargo xta
 `release.toml` and needs `GITHUB_TOKEN`; with `--prebuilt` it uploads what is already in `dist/`
 instead of building. Each published file has a `.sha256` and a minisign `.minisig` (signed with
 `MINISIGN_SECRET_KEY`; the public key is in `crates/app/src/update_sig.rs`), and a stable release's
-copies under names without the version (`arke.exe`, `arke-arm64.exe`, `arke-setup.exe`,
+copies under names without the version (`TripleF.exe`, `TripleF-arm64.exe`, `TripleF-setup.exe`,
 `arke-arm64-setup.exe`, the README's download links) have their own `.sha256` and `.minisig`, so a
-download through those links can be verified too (`minisign -Vm arke.exe -P <public key>`).
+download through those links can be verified too (`minisign -Vm TripleF.exe -P <public key>`).

@@ -1,5 +1,5 @@
 //! What other programs ask Arke to show: folders taken over from File Explorer, a second
-//! `arke.exe`, "Show in folder", the global hotkey and `--search`.
+//! `TripleF.exe`, "Show in folder", the global hotkey and `--search`.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -32,7 +32,7 @@ fn instant_from_unix_ms(launched_unix_ms: u64) -> Instant {
 }
 
 /// What the resident Arke was asked to show from outside lately, by any way ("Open folders in
-/// Arke", the folder verb, a second `arke.exe`): to stop a loop with the shell (#913).
+/// Arke", the folder verb, a second `TripleF.exe`): to stop a loop with the shell (#913).
 #[derive(Default)]
 struct RecentRequests(Repeats);
 
@@ -65,8 +65,8 @@ pub(crate) fn stopped_text(target: &str) -> String {
     )
 }
 
-/// The file in `%LOCALAPPDATA%\Arke` that counts what the folder verb hands to File Explorer: the
-/// `arke.exe` the verb starts each time lives too briefly to count it itself.
+/// The file in `%LOCALAPPDATA%\TripleF` that counts what the folder verb hands to File Explorer: the
+/// `TripleF.exe` the verb starts each time lives too briefly to count it itself.
 const HAND_BACKS_FILE: &str = "hand-backs.txt";
 
 /// Whether to hand `target`, which Arke doesn't show (a phone, Control Panel, ...), to File
@@ -351,7 +351,7 @@ fn fresh_tab(start: settings::StartLocation, last: Option<PathBuf>, home: PathBu
     }
 }
 
-/// A request from another `arke.exe` (or the shell through it) to open something.
+/// A request from another `TripleF.exe` (or the shell through it) to open something.
 pub(crate) fn handle_open(
     cx: &mut App,
     services: &Services,
@@ -370,7 +370,7 @@ pub(crate) fn handle_open(
         open_in_front(cx, services, open.path, bench, started_at, received)
     } else if let Some(path) = open.path {
         // A folder handed over by the shell or another program (#11), or a file it was asked to
-        // open with Arke: that shows in its folder (`Explorer::arrived_at_file`).
+        // open with TripleF: that shows in its folder (`Explorer::arrived_at_file`).
         let target = Target::Folder(path);
         !act_on(cx, &target) || open_target_timed(cx, services, target, &[], None, Some(received))
     } else {
@@ -378,7 +378,7 @@ pub(crate) fn handle_open(
     }
 }
 
-/// `arke.exe --search <text>` reaching the resident Arke: a window of its own that searches the
+/// `TripleF.exe --search <text>` reaching the resident TripleF: a window of its own that searches the
 /// whole computer, brought to the front.
 pub(crate) fn handle_search(
     cx: &mut App,

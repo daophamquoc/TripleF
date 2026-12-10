@@ -102,7 +102,7 @@ fn environment() -> String {
     let windows = crate::platform::sys::windows_version()
         .map_or_else(String::new, |(a, b, c)| format!("{a}.{b} (build {c})"));
     format!(
-        "- Arke: {}\n- Windows: {windows}\n- Locale: {}\n",
+        "- TripleF: {}\n- Windows: {windows}\n- Locale: {}\n",
         build_info::describe(),
         &*rust_i18n::locale()
     )
@@ -717,7 +717,7 @@ mod tests {
             .map(|i| format!("[2026-11-16T00:00:00Z INFO  arke] line number {i} with some words"))
             .collect();
         let report = format!(
-            "## Environment\n\n- Arke: x\n\n## {}\n\n```\n{}\n```\n",
+            "## Environment\n\n- TripleF: x\n\n## {}\n\n```\n{}\n```\n",
             t!("report.log"),
             lines.join("\n")
         );
@@ -733,7 +733,7 @@ mod tests {
             .map(|i| format!("[2026-11-16T00:00:00Z INFO  arke] line number {i} with some words"))
             .collect();
         let report = format!(
-            "## Environment\n\n- Arke: x\n\n## {}\n\n```\n{}\n```\n",
+            "## Environment\n\n- TripleF: x\n\n## {}\n\n```\n{}\n```\n",
             t!("report.log"),
             lines.join("\n")
         );

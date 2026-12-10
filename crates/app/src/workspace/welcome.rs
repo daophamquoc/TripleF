@@ -10,7 +10,7 @@
 //!    (`onboarding.rs`).
 //! 2. The look: theme, background material, list density and where the tabs go, which change as
 //!    they are picked, as in Settings.
-//! 3. Open folders in Arke: nothing (picked), folders from other apps, or Win+E as well, with
+//! 3. Open folders in TripleF: nothing (picked), folders from other apps, or Win+E as well, with
 //!    keeping Arke running, the Start menu shortcut and starting with Windows. Nothing outside
 //!    Arke is ticked unless the user ticks it.
 //! 4. Folders pinned to File Explorer's Quick access that aren't favorites yet, read in the

@@ -30,7 +30,7 @@ impl Workspace {
                     let shell = Arc::clone(&shell);
                     let moved = Arc::clone(&shell);
                     window.on_mouse_event(move |e: &gpui::MouseMoveEvent, phase, window, cx| {
-                        // A finger's drag stays in Arke: Windows' drag loop reads the mouse
+                        // A finger's drag stays in TripleF: Windows' drag loop reads the mouse
                         // button, which a finger doesn't hold, and would drop at once (#378).
                         if phase != gpui::DispatchPhase::Bubble
                             || e.pressed_button.is_none_or(|b| !drags(b, cx))

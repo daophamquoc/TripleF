@@ -192,7 +192,7 @@ pub(crate) const SPRING_DELAY: Duration = Duration::from_millis(800);
 /// Where a drag comes from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Source {
-    /// Files dragged from a listing in Arke: list rows and tiles, the columns, search results.
+    /// Files dragged from a listing in TripleF: list rows and tiles, the columns, search results.
     Files,
     /// Items dragged from the shelf, which only holds them.
     Shelf,

@@ -1,4 +1,4 @@
-//! Log file and crash records at `%LOCALAPPDATA%\Arke\arke.log`.
+//! Log file and crash records at `%LOCALAPPDATA%\TripleF\arke.log`.
 //!
 //! Release builds have no console, so logs go to a file written by a background
 //! thread; once it exceeds 512 KB it becomes `arke.old.log` (replacing the one before) and a new
@@ -445,7 +445,7 @@ mod tests {
             .stderr(std::process::Stdio::null())
             .status()
             .unwrap();
-        let text = std::fs::read_to_string(dir.join("Arke").join("arke.log")).unwrap_or_default();
+        let text = std::fs::read_to_string(dir.join("TripleF").join("arke.log")).unwrap_or_default();
         assert!(!status.success(), "the child should end with the panic");
         assert!(
             text.contains("before the panic 1999"),

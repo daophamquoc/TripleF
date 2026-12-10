@@ -1,8 +1,8 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke 標誌"></p>
+<p align="center"><img src="crates/app/assets/brand/triplef.svg" width="96" alt="TripleF 標誌"></p>
 
-<h1 align="center">Arke</h1>
+<h1 align="center">TripleF</h1>
 
-<p align="center"><b>永遠不卡的 Windows 檔案總管。</b><br>
+<p align="center"><b>Find files fast.</b><br>
 GPU 繪製，用 Rust 寫成，只有一個小小的執行檔。</p>
 
 <p align="center">

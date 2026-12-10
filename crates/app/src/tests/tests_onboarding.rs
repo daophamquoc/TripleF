@@ -160,7 +160,7 @@ fn a_first_run_starts_on_the_welcome_page_and_enter_gets_started(cx: &mut TestAp
     assert!(cx.debug_bounds("welcome-tip").is_none());
 }
 
-/// The recommended values change nothing outside Arke: folders stay with File Explorer, no
+/// The recommended values change nothing outside TripleF: folders stay with File Explorer, no
 /// Start menu shortcut and no start at sign-in unless ticked; Quick access pins are all ticked.
 #[gpui::test]
 fn the_recommended_values_leave_windows_alone(cx: &mut TestAppContext) {

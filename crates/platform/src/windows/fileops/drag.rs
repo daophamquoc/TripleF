@@ -482,7 +482,7 @@ mod drag_source {
     pub(super) enum Answer {
         Drop,
         Cancel,
-        /// Back over Arke: cancel, and Arke's own drag goes on.
+        /// Back over TripleF: cancel, and Arke's own drag goes on.
         Home,
         Go,
     }
@@ -511,7 +511,7 @@ mod drag_source {
         /// What to do with the button state Windows reports. Released: drop, unless the drag
         /// was handed over after a lost press and the button was never seen down in it (then
         /// it may have been released before the hand-over, and nothing was aimed: cancel).
-        /// Held over Arke: hand back to Arke's own drag, which a lost press has ended.
+        /// Held over TripleF: hand back to Arke's own drag, which a lost press has ended.
         pub(super) fn answer(&self, button_down: bool, over_home: impl FnOnce() -> bool) -> Answer {
             if !button_down {
                 return if self.after_lost_press && !self.seen_down.get() {
@@ -930,7 +930,7 @@ mod drag_tests {
             Answer::Cancel,
             "never seen down"
         );
-        assert_eq!(lost.answer(true, || true), Answer::Go, "over Arke: goes on");
+        assert_eq!(lost.answer(true, || true), Answer::Go, "over TripleF: goes on");
         assert_eq!(lost.answer(false, || false), Answer::Drop);
 
         let ordinary = ReturnAware::new(HWND::default(), false);

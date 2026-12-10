@@ -21,6 +21,12 @@ use crate::assets::Icon;
 
 // --- Type ---
 
+/// Whether this process is running the opt-in TripleF visual preview.
+pub fn ui_preview() -> bool {
+    static ENABLED: OnceLock<bool> = OnceLock::new();
+    *ENABLED.get_or_init(|| std::env::var_os("TRIPLEF_UI_PREVIEW").is_some_and(|v| v == "1"))
+}
+
 /// Default UI font.
 pub const DEFAULT_UI_FONT: &str = "Segoe UI Variable Text";
 
@@ -306,13 +312,21 @@ fn by_room(compact: f32, standard: f32, comfortable: f32) -> Pixels {
 /// split tab and before its shared preview. About what Edge leaves around its page; the same
 /// when maximized or snapped, as in Edge.
 pub fn paper_gap() -> Pixels {
-    by_room(2., 4., 8.)
+    if ui_preview() {
+        by_room(4., 8., 12.)
+    } else {
+        by_room(2., 4., 8.)
+    }
 }
 
 /// The paper's corner radius. It shrinks with [`paper_gap`] so the paper's corner keeps close to
 /// the window's own (8 px) corner; a large radius in a thin gap looks loose.
 pub fn r_paper() -> Pixels {
-    by_room(6., 8., 12.)
+    if ui_preview() {
+        by_room(8., 12., 16.)
+    } else {
+        by_room(6., 8., 12.)
+    }
 }
 
 // --- The file list's insets (#448) ---
@@ -321,7 +335,11 @@ pub fn r_paper() -> Pixels {
 /// their highlight and the column header: about File Explorer's (15 px at standard spacing), so a
 /// marquee started beside the sidebar starts in empty space rather than on a file.
 pub fn list_inset() -> Pixels {
-    by_room(12., 16., 20.)
+    if ui_preview() {
+        by_room(12., 20., 24.)
+    } else {
+        by_room(12., 16., 20.)
+    }
 }
 
 /// How far a list row's highlight (selection, hover, cursor ring, drop target) stays inside the
@@ -748,6 +766,30 @@ pub(crate) const GRAY: Palette = Palette {
     a_wash_strong: 0.09,
     a_signal_wash: 0.15,
     a_fill_disabled: 0.11,
+    ..DARK
+};
+
+const PREVIEW_LIGHT: Palette = Palette {
+    ground: hex(0xe4efef),
+    surface: hex(0xfffefd),
+    overlay: hex(0xffffff),
+    ink: hex(0x172d35),
+    signal: hex(0x006b67),
+    a_line: 0.15,
+    a_line_strong: 0.26,
+    a_signal_wash: 0.14,
+    ..LIGHT
+};
+
+const PREVIEW_DARK: Palette = Palette {
+    ground: hex(0x122027),
+    surface: hex(0x192b33),
+    overlay: hex(0x223841),
+    ink: hex(0xe4eff1),
+    signal: hex(0x79d7c4),
+    on_signal: hex(0x0d2827),
+    a_line: 0.12,
+    a_line_strong: 0.24,
     ..DARK
 };
 
@@ -1254,7 +1296,12 @@ fn dark_shade() -> &'static DarkShade {
 }
 
 fn p() -> &'static Palette {
-    if is_dark() { dark_palette() } else { &LIGHT }
+    match (ui_preview(), is_dark()) {
+        (true, false) => &PREVIEW_LIGHT,
+        (true, true) => &PREVIEW_DARK,
+        (false, true) => dark_palette(),
+        (false, false) => &LIGHT,
+    }
 }
 
 const fn alpha(c: Rgba, a: f32) -> Rgba {
@@ -1322,6 +1369,9 @@ pub fn frame_solid() -> Rgba {
 /// paper, as if the list showed through, or the neutral selection when the frame is the paper
 /// already and the paper wouldn't show on it.
 pub fn here_fill() -> Rgba {
+    if ui_preview() {
+        return mix(ground(), signal(), p().a_signal_wash);
+    }
     if frame_is_paper() {
         selection()
     } else {

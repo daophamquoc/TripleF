@@ -72,7 +72,7 @@ pub fn classify(parsing_name: &str, attrs: ShellAttrs) -> Option<Target> {
     Some(Target::Folder(PathBuf::from(name)))
 }
 
-/// What `arke.exe <argument>` does when the shell starts it as the folder handler.
+/// What `TripleF.exe <argument>` does when the shell starts it as the folder handler.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Route {
     /// Arke shows it.
@@ -715,7 +715,7 @@ impl Repeats {
     }
 
     /// The record as text, for processes that each live too briefly to keep it (the folder
-    /// handler's `arke.exe`): one line per request, `<ms>\t<target>`, and `!\t<target>` for each
+    /// handler's `TripleF.exe`): one line per request, `<ms>\t<target>`, and `!\t<target>` for each
     /// target stopped.
     pub fn to_text(&self) -> String {
         let seen = self.seen.iter().map(|(key, at)| format!("{at}\t{key}\n"));
@@ -1559,7 +1559,7 @@ mod tests {
         }
     }
 
-    /// The folder handler's `arke.exe` lives too briefly to keep the count: it goes through a
+    /// The folder handler's `TripleF.exe` lives too briefly to keep the count: it goes through a
     /// file, which reads back what it wrote and skips what a cut-short write left.
     #[test]
     fn repeats_survive_as_text() {

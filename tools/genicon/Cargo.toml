@@ -1,6 +1,6 @@
 [package]
 name = "genicon"
-description = "Renders the Arke logo SVGs to the Windows .ico and UI PNGs"
+description = "Renders the TripleF logo for Windows and the app UI"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,7 +9,7 @@ publish.workspace = true
 
 [dependencies]
 # No text or system fonts needed
-resvg = { version = "0.49", default-features = false }
+resvg = { version = "0.49", default-features = false, features = ["raster-images"] }
 ico = "0.6"
 
 [lints]

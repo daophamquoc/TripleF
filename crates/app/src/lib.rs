@@ -1,4 +1,4 @@
-//! Arke: a file explorer for Windows that never hangs.
+//! TripleF: a file explorer for Windows that never hangs.
 //!
 //! Usage:
 //!   arke [path]
@@ -175,12 +175,12 @@ use crate::tray::install_tray;
 use crate::window_place::use_mica;
 use arke_core::takeover::Target;
 
-/// Single binary: `arke.exe --indexd <command>` is the background service (arke-indexd) and opens
+/// Single binary: `TripleF.exe --indexd <command>` is the background service (arke-indexd) and opens
 /// no window.
 #[cfg(windows)]
 const INDEXD_ARG: &str = "--indexd";
 
-/// Runs Arke with this process's command line: what `arke.exe` does (its `main` only calls
+/// Runs Arke with this process's command line: what `TripleF.exe` does (its `main` only calls
 /// this). Returns the process's exit code.
 pub fn run() -> std::process::ExitCode {
     text_input::set_edit_labels(edit_label);
@@ -195,7 +195,7 @@ pub fn run() -> std::process::ExitCode {
         rust_i18n::set_locale(&platform::sys::ui_locale());
         return uninstall::run_cli(&args[2..]);
     }
-    // `arke.exe --api <json>`: asks the running Arke, prints its reply and exits (`api.rs`).
+    // `TripleF.exe --api <json>`: asks the running Arke, prints its reply and exits (`api.rs`).
     // `--api -` reads the request from stdin: Windows PowerShell 5.1 drops the quotes inside an
     // argument it passes to a program, so piping the JSON is the way that works everywhere.
     if args.get(1).map(String::as_str) == Some(api::ARG) {
@@ -266,7 +266,7 @@ pub fn run() -> std::process::ExitCode {
     std::process::ExitCode::SUCCESS
 }
 
-/// The folder handler's `arke.exe` hands what Arke doesn't show to File Explorer, unless it keeps
+/// The folder handler's `TripleF.exe` hands what Arke doesn't show to File Explorer, unless it keeps
 /// coming back ([`open_request::hand_back`], #913): then nothing more is started, and that is
 /// logged once.
 fn hand_to_explorer(target: &str) {

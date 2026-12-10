@@ -180,7 +180,7 @@ impl Properties {
         });
     }
 
-    /// Shows `path` in Arke: its folder in the window used last, with the item selected.
+    /// Shows `path` in TripleF: its folder in the window used last, with the item selected.
     pub(crate) fn reveal(path: &Path, cx: &mut Context<Self>) {
         let (folder, select) = match (path.parent(), path.file_name()) {
             (Some(parent), Some(name)) => (

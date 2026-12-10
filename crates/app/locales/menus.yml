@@ -173,27 +173,27 @@ ctx.split_off:
   fr: "Revenir à un seul volet"
   ko: "창 1개로 되돌리기"
 menu.set_background:
-  en: Set as Arke background
-  zh-TW: "設為 Arke 背景"
-  zh-CN: 设为 Arke 背景
-  de: Als Arke-Hintergrund festlegen
-  es: Establecer como fondo de Arke
-  pt-BR: Definir como plano de fundo do Arke
-  ja: Arke の背景に設定
-  ru: "Сделать фоном Arke"
-  fr: "Définir comme arrière-plan d'Arke"
-  ko: "Arke 배경으로 설정"
+  en: Set as TripleF background
+  zh-TW: "設為 TripleF 背景"
+  zh-CN: 设为 TripleF 背景
+  de: Als TripleF-Hintergrund festlegen
+  es: Establecer como fondo de TripleF
+  pt-BR: Definir como plano de fundo do TripleF
+  ja: TripleF の背景に設定
+  ru: "Сделать фоном TripleF"
+  fr: "Définir comme arrière-plan d'TripleF"
+  ko: "TripleF 배경으로 설정"
 menu.import_settings:
-  en: Import as Arke settings
-  zh-TW: 匯入 Arke 設定
-  zh-CN: 导入 Arke 设置
-  de: Als Arke-Einstellungen importieren
-  es: Importar como configuración de Arke
-  pt-BR: Importar como configurações do Arke
-  ja: Arke の設定としてインポート
-  ru: "Импортировать как параметры Arke"
-  fr: "Importer comme paramètres d'Arke"
-  ko: "Arke 설정으로 가져오기"
+  en: Import as TripleF settings
+  zh-TW: 匯入 TripleF 設定
+  zh-CN: 导入 TripleF 设置
+  de: Als TripleF-Einstellungen importieren
+  es: Importar como configuración de TripleF
+  pt-BR: Importar como configurações do TripleF
+  ja: TripleF の設定としてインポート
+  ru: "Импортировать как параметры TripleF"
+  fr: "Importer comme paramètres d'TripleF"
+  ko: "TripleF 설정으로 가져오기"
 openwith.title:
   en: Open with
   zh-TW: 「以…開啟」的程式
@@ -869,38 +869,38 @@ tray.open:
   fr: "Nouvelle fenêtre"
   ko: "새 창"
 tray.takeover:
-  en: Open folders in Arke
-  zh-TW: 用 Arke 開啟資料夾
-  zh-CN: 用 Arke 打开文件夹
-  de: Ordner in Arke öffnen
-  es: Abrir carpetas en Arke
-  pt-BR: Abrir pastas no Arke
-  ja: フォルダーを Arke で開く
-  ru: "Открывать папки в Arke"
-  fr: "Ouvrir les dossiers dans Arke"
-  ko: "Arke에서 폴더 열기"
+  en: Open folders in TripleF
+  zh-TW: 用 TripleF 開啟資料夾
+  zh-CN: 用 TripleF 打开文件夹
+  de: Ordner in TripleF öffnen
+  es: Abrir carpetas en TripleF
+  pt-BR: Abrir pastas no TripleF
+  ja: フォルダーを TripleF で開く
+  ru: "Открывать папки в TripleF"
+  fr: "Ouvrir les dossiers dans TripleF"
+  ko: "TripleF에서 폴더 열기"
 tray.quit:
-  en: Quit Arke
-  zh-TW: 結束 Arke
-  zh-CN: 退出 Arke
-  de: Arke beenden
-  es: Salir de Arke
-  pt-BR: Sair do Arke
-  ja: Arke を終了
-  ru: "Выйти из Arke"
-  fr: "Quitter Arke"
-  ko: "Arke 종료"
+  en: Quit TripleF
+  zh-TW: 結束 TripleF
+  zh-CN: 退出 TripleF
+  de: TripleF beenden
+  es: Salir de TripleF
+  pt-BR: Sair do TripleF
+  ja: TripleF を終了
+  ru: "Выйти из TripleF"
+  fr: "Quitter TripleF"
+  ko: "TripleF 종료"
 tray.update:
-  en: "Update to Arke %{version}"
-  zh-TW: "更新到 Arke %{version}"
-  zh-CN: "更新到 Arke %{version}"
-  de: Auf Arke %{version} aktualisieren
-  es: Actualizar a Arke %{version}
-  pt-BR: Atualizar para o Arke %{version}
-  ja: Arke %{version} に更新
-  ru: "Обновить до Arke %{version}"
-  fr: "Mettre à jour vers Arke %{version}"
-  ko: "Arke %{version}(으)로 업데이트"
+  en: "Update to TripleF %{version}"
+  zh-TW: "更新到 TripleF %{version}"
+  zh-CN: "更新到 TripleF %{version}"
+  de: Auf TripleF %{version} aktualisieren
+  es: Actualizar a TripleF %{version}
+  pt-BR: Atualizar para o TripleF %{version}
+  ja: TripleF %{version} に更新
+  ru: "Обновить до TripleF %{version}"
+  fr: "Mettre à jour vers TripleF %{version}"
+  ko: "TripleF %{version}(으)로 업데이트"
 menu.host_blocked:
   en: "The Windows menu was blocked (usually by antivirus)"
   zh-TW: "Windows 選單遭到封鎖（通常是防毒軟體）"

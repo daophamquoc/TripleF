@@ -1,8 +1,8 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Arke 标志"></p>
+<p align="center"><img src="crates/app/assets/brand/triplef.svg" width="96" alt="TripleF 标志"></p>
 
-<h1 align="center">Arke</h1>
+<h1 align="center">TripleF</h1>
 
-<p align="center"><b>永远不卡的 Windows 文件管理器。</b><br>
+<p align="center"><b>Find files fast.</b><br>
 GPU 渲染，用 Rust 写成，只有一个小小的 exe。</p>
 
 <p align="center">

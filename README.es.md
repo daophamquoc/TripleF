@@ -1,8 +1,8 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Logotipo de Arke"></p>
+<p align="center"><img src="crates/app/assets/brand/triplef.svg" width="96" alt="Logotipo de TripleF"></p>
 
-<h1 align="center">Arke</h1>
+<h1 align="center">TripleF</h1>
 
-<p align="center"><b>Un explorador de archivos para Windows que nunca se congela.</b><br>
+<p align="center"><b>Find files fast.</b><br>
 Renderizado por GPU, escrito en Rust, un único exe pequeño.</p>
 
 <p align="center">

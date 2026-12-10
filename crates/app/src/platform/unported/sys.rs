@@ -426,12 +426,12 @@ pub(crate) fn restart_unguarded(_by_policy: impl FnOnce() -> bool) -> bool {
     false
 }
 
-/// Reaches the terminal that started Arke: its output already does here.
+/// Reaches the terminal that started TripleF: its output already does here.
 pub(crate) fn attach_parent_console() -> bool {
     false
 }
 
-/// Ends a helper process with Arke: not arranged here.
+/// Ends a helper process with TripleF: not arranged here.
 pub(crate) fn end_with_arke(_child: &Child) {}
 
 /// This process's memory use: not read here.
@@ -589,7 +589,7 @@ pub(crate) fn precise_video_timer() {}
 
 // ─── Arke's own pipe: no resident Arke here, so every launch runs on its own
 
-/// Holding it makes this process the resident Arke: never held here, so there is no value of
+/// Holding it makes this process the resident TripleF: never held here, so there is no value of
 /// this type.
 pub(crate) enum Listener {}
 
@@ -598,7 +598,7 @@ pub(crate) fn ask(_json: &str, _timeout: Duration) -> Asked {
     Asked::NoServer
 }
 
-/// Becomes the resident Arke: not here.
+/// Becomes the resident TripleF: not here.
 pub(crate) fn listen() -> Option<Listener> {
     None
 }
@@ -618,12 +618,12 @@ pub(crate) fn resident_exists() -> bool {
     false
 }
 
-/// Hands a request to the resident Arke: there is none.
+/// Hands a request to the resident TripleF: there is none.
 pub(crate) fn send(_req: &Request, _timeout: Duration) -> SendOutcome {
     SendOutcome::NoServer
 }
 
-/// Serves requests as the resident Arke: no listener exists here to serve with.
+/// Serves requests as the resident TripleF: no listener exists here to serve with.
 pub(crate) fn serve<R: Into<Reply>>(
     listener: Listener,
     _handler: impl Fn(Request) -> R + Send + 'static,

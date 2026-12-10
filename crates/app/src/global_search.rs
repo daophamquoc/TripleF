@@ -2,7 +2,7 @@
 //! default).
 //!
 //! - Indexes local fixed drives (no network or removable drives), stored at
-//!   `%LOCALAPPDATA%\Arke\index.bin`.
+//!   `%LOCALAPPDATA%\TripleF\index.bin`.
 //! - The walk runs on a background thread at lowest I/O priority (`THREAD_MODE_BACKGROUND_BEGIN`).
 //! - Core logic is in `arke_core::index_service`; this module handles toggling, status and
 //!   dispatching queries.
@@ -644,7 +644,7 @@ impl GlobalSearch {
         if self.service_busy || crate::paths::is_portable() {
             return;
         }
-        // Single binary: the service is `arke.exe --indexd …` (copied to Program Files on install).
+        // Single binary: the service is `TripleF.exe --indexd …` (copied to Program Files on install).
         let Ok(exe) = std::env::current_exe() else {
             return;
         };
@@ -708,7 +708,7 @@ impl GlobalSearch {
 }
 
 /// The oldest service program that still does everything this Arke needs from it. The service
-/// is a copy of `arke.exe` made at install, replaced only by an update that asks for
+/// is a copy of `TripleF.exe` made at install, replaced only by an update that asks for
 /// administrator approval, and the pipe protocol keeps working across versions (a new request an
 /// old service doesn't know just makes Arke fall back, see `arke_indexd::proto`). So an Arke
 /// update must not ask for that approval each time: raise this only in a release that changes
@@ -724,7 +724,7 @@ fn version_core(text: &str) -> Option<(u64, u64, u64)> {
     Some((next()?, next()?, next()?))
 }
 
-/// Whether an installed service program of this version serves this Arke: the same version, or
+/// Whether an installed service program of this version serves this TripleF: the same version, or
 /// one from [`MIN_SERVICE_VERSION`] on.
 fn service_adequate(installed: &str, this_arke: &str, minimum: (u64, u64, u64)) -> bool {
     if installed == this_arke {
@@ -1159,7 +1159,7 @@ pub(crate) fn distinct_volumes(
     kept
 }
 
-/// `%LOCALAPPDATA%\Arke\index.bin` (string handling only).
+/// `%LOCALAPPDATA%\TripleF\index.bin` (string handling only).
 pub(crate) fn default_cache_path() -> Option<PathBuf> {
     crate::paths::index_cache_file()
 }

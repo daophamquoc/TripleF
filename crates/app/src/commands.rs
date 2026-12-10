@@ -1,4 +1,4 @@
-//! The commands of Arke: one list that the command palette (Ctrl+Shift+P) searches and the
+//! The commands of TripleF: one list that the command palette (Ctrl+Shift+P) searches and the
 //! Keyboard shortcuts settings edit.
 //!
 //! Each command is an action that already exists, plus its name (a locale key), where its keys are

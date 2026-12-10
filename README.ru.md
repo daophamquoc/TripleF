@@ -1,8 +1,8 @@
-<p align="center"><img src="crates/app/assets/brand/arke.svg" width="96" alt="Логотип Arke"></p>
+<p align="center"><img src="crates/app/assets/brand/triplef.svg" width="96" alt="Логотип TripleF"></p>
 
-<h1 align="center">Arke</h1>
+<h1 align="center">TripleF</h1>
 
-<p align="center"><b>Проводник для Windows, который никогда не зависает.</b><br>
+<p align="center"><b>Find files fast.</b><br>
 Отрисовка на GPU, написан на Rust, один небольшой exe.</p>
 
 <p align="center">

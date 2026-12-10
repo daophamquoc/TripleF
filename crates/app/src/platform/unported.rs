@@ -116,7 +116,7 @@ pub(crate) mod takeover {
         false
     }
 
-    /// Passes the system's calls on to the resident Arke: none come here, so it returns at once.
+    /// Passes the system's calls on to the resident TripleF: none come here, so it returns at once.
     pub(crate) fn forward_until_idle() {}
 
     /// Whether `arg` is how the system starts Arke to answer its calls: never here.
