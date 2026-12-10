@@ -69,6 +69,8 @@ impl Page {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Request {
     Open(OpenRequest),
+    /// Win+E always adds a tab when a workspace window is available.
+    WinE,
     /// Select these items in the window showing their folder ("Show in folder" arrives after the
     /// folder was opened; see `platform/src/windows/openinfolder.rs`)
     Select {
@@ -119,6 +121,12 @@ pub(crate) fn encode(req: &Request) -> Vec<u8> {
     let mut w = Vec::new();
     match req {
         Request::Quit => push_field(&mut w, &utf16("quit")),
+        Request::WinE => {
+            // Older residents ignore the mode and handle this as an ordinary launch.
+            for field in ["open", "", "", "", "0", "", "win-e"] {
+                push_field(&mut w, &utf16(field));
+            }
+        }
         Request::Search(text) => {
             push_field(&mut w, &utf16("search"));
             push_field(&mut w, &utf16(text));
@@ -204,7 +212,11 @@ pub(crate) fn decode(bytes: &[u8]) -> Option<Request> {
                 _ => None,
             };
             // Absent from older Arkes too.
-            let new_window = fields.next().and_then(as_string).as_deref() == Some("new");
+            let mode = fields.next().and_then(as_string);
+            if mode.as_deref() == Some("win-e") {
+                return Some(Request::WinE);
+            }
+            let new_window = mode.as_deref() == Some("new");
             Some(Request::Open(OpenRequest {
                 path,
                 bench,
@@ -310,6 +322,7 @@ mod tests {
     fn protocol_round_trip() {
         let reqs = [
             Request::Quit,
+            Request::WinE,
             Request::Open(OpenRequest {
                 // Non-ASCII and a space, to cover the encoding.
                 path: Some(PathBuf::from(r"C:\Users\測試\報告 2026")),

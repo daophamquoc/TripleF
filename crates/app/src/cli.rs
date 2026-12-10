@@ -36,6 +36,8 @@ pub(crate) struct Args {
     pub(crate) restore_explorer: bool,
     /// A window of its own, not a tab in the window used last (`--new-window`)
     pub(crate) new_window: bool,
+    /// The registered Windows shortcut for opening the file manager.
+    pub(crate) win_e: bool,
     /// Search the whole computer for this text in the window that opens (`--search <text>`)
     pub(crate) search: Option<String>,
     /// Started by COM for the folder verbs (`-Embedding`, `platform/windows/folder_com.rs`): like
@@ -70,6 +72,7 @@ fn parse_args_from(mut it: impl Iterator<Item = std::ffi::OsString>) -> Args {
         page: None,
         restore_explorer: false,
         new_window: false,
+        win_e: false,
         search: None,
         embedding: false,
     };
@@ -88,10 +91,8 @@ fn parse_args_from(mut it: impl Iterator<Item = std::ffi::OsString>) -> Args {
             Some("--no-resident") => args.resident = false,
             Some("--quit") => args.quit = true,
             Some("--background") => args.background = true,
-            // Win+E's registration (platform/windows/folder_handler.rs). It used to open Home; now
-            // Win+E starts like Arke itself, last tabs included (#73). The name stays: it is in the
-            // registry.
-            Some("--home") => {}
+            // This spelling is already stored in the Windows folder-handler registration.
+            Some("--home") => args.win_e = true,
             Some("--restore-explorer") => args.restore_explorer = true,
             Some(NEW_WINDOW_ARG) => args.new_window = true,
             // Text to search for; a missing or empty one is ignored.
@@ -190,7 +191,8 @@ mod arg_tests {
         let mut wide: Vec<u16> = r"C:\a".encode_utf16().collect();
         wide.push(0xD800);
         let folder = crate::platform::sys::os_string_from_wide(&wide);
-        let flags = text_args_from(["TripleF.exe".into(), "--api".into(), folder.clone()].into_iter());
+        let flags =
+            text_args_from(["TripleF.exe".into(), "--api".into(), folder.clone()].into_iter());
         assert_eq!(flags[1], "--api");
         assert_eq!(flags[2], "C:\\a\u{FFFD}");
         let args = parse_args_from([folder].into_iter());
@@ -227,7 +229,7 @@ mod arg_tests {
     #[test]
     fn home_and_restore_flags_are_not_paths() {
         let args = parse(&["--home"]);
-        assert!(args.page.is_none() && args.path.is_none() && !args.restore_explorer);
+        assert!(args.win_e && args.page.is_none() && args.path.is_none() && !args.restore_explorer);
         let args = parse(&["--restore-explorer"]);
         assert!(args.restore_explorer && args.path.is_none() && args.page.is_none());
     }

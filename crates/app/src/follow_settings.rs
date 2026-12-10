@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use gpui::App;
 
 use crate::explorer::Services;
-use crate::open_request::{answer_taken_over, open_fresh};
+use crate::open_request::{answer_taken_over, open_win_e};
 use crate::{
     explorer, media, paths, platform, remote_shell, settings, theme, update, update_route,
     workspace,
@@ -250,9 +250,7 @@ pub(crate) fn follow_win_e_hook(
             // Logged here rather than in the hook, which must answer Windows at once. Only this
             // key is ever logged.
             log::info!("Win+E hook: took Win+E");
-            // Like starting TripleF: where Settings › "New windows open to" says, last tabs
-            // included (#73); in single window mode, a tab there.
-            cx.update(|cx| open_fresh(cx, &services, Instant::now()));
+            cx.update(|cx| open_win_e(cx, &services, Instant::now()));
         }
     })
     .detach();

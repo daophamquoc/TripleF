@@ -340,6 +340,25 @@ pub(crate) fn open_fresh(cx: &mut App, services: &Services, received: Instant) -
     open_in_front(cx, services, None, None, received, received)
 }
 
+/// Win+E adds a fresh tab even when single-window mode is disabled.
+pub(crate) fn open_win_e(cx: &mut App, services: &Services, received: Instant) -> bool {
+    if let Some(host) = last_window(cx) {
+        let target = {
+            let s = &settings::SettingsStore::global(cx).read(cx).settings;
+            fresh_tab(s.start_location, s.recent.first().cloned(), home_folder())
+        };
+        let shown = host.update(cx, |workspace, window, cx| {
+            workspace.open_win_e_tab(target, window, cx);
+            bring_to_front(window, None);
+        });
+        if shown.is_ok() {
+            cx.activate(true);
+            return true;
+        }
+    }
+    open_in_front(cx, services, None, None, received, received)
+}
+
 /// What a tab opened with no folder shows, after "New windows open to": the last tabs are open
 /// already, so that one shows Home, as a second window does (#178).
 fn fresh_tab(start: settings::StartLocation, last: Option<PathBuf>, home: PathBuf) -> Target {

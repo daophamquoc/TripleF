@@ -381,6 +381,8 @@ fn app_main(mut args: Args) {
             Request::Quit
         } else if let Some(text) = &args.search {
             Request::Search(text.clone())
+        } else if args.win_e && !args.new_window && args.path.is_none() && args.bench.is_none() {
+            Request::WinE
         } else {
             Request::Open(OpenRequest {
                 path: args.path.clone(),

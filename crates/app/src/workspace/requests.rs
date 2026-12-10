@@ -51,6 +51,22 @@ impl Workspace {
         }
     }
 
+    /// Adds the Win+E destination as a new tab, even when an existing tab shows it.
+    pub(crate) fn open_win_e_tab(
+        &mut self,
+        target: arke_core::takeover::Target,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match target {
+            arke_core::takeover::Target::Folder(path) => {
+                self.open_tab(path, self.tabs.len(), true, window, cx);
+            }
+            arke_core::takeover::Target::Home => self.open_home_tab(window, cx),
+            arke_core::takeover::Target::RecycleBin => self.open_recycle(true, window, cx),
+        }
+    }
+
     /// "Open folders in Arke" just showed `target` here after ending File Explorer's launcher
     /// (#285; [`Self::open_external`] or [`Self::show_taken_over`]): marks the side of the active
     /// tab showing it, or the Recycle Bin page. The mark lives with that tab: it goes when the tab

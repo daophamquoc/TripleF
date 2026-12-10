@@ -8,3 +8,4 @@
 - Brings tabbed browsing, split view, file previews, and fast search to the existing file-manager layout.
 - Uses separate Windows installation, settings and search service so TripleF can be installed alongside Arke.
 - Checks GitHub Releases for TripleF updates and verifies their signatures before installing them.
+- When Win+E integration is enabled, each subsequent press opens a new tab in the active TripleF window.

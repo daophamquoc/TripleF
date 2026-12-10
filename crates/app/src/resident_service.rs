@@ -111,6 +111,7 @@ pub(crate) fn start_resident_service(
                 }
                 Request::Select { folder, items } => select_items(cx, &services, &folder, &items),
                 Request::Open(open) => handle_open(cx, &services, open, received),
+                Request::WinE => crate::open_request::open_win_e(cx, &services, received),
                 Request::Search(text) => handle_search(cx, &services, text, received),
                 // Answered on the pipe thread.
                 Request::Api(_) => false,

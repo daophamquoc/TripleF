@@ -173,7 +173,31 @@ fn saved_window(paths: &[&str], place: Option<WindowPlace>) -> SessionWindow {
     }
 }
 
-/// A folder from another program, a second `TripleF.exe <folder>` or Win+E while a window is open:
+#[gpui::test]
+fn win_e_repeatedly_adds_new_tabs_even_with_single_window_mode_off(cx: &mut TestAppContext) {
+    let fs = fake_fs();
+    no_window_yet(cx);
+    settings(cx, |s| {
+        s.single_window = false;
+        s.start_location = StartLocation::HomePage;
+    });
+    let services = services(&fs);
+
+    assert!(cx.update(|cx| crate::open_request::open_win_e(cx, &services, Instant::now())));
+    settle(cx);
+    let window = workspaces(cx)[0];
+    assert_eq!(tabs_of(window, cx).len(), 1);
+
+    for count in 2..=4 {
+        assert!(cx.update(|cx| crate::open_request::open_win_e(cx, &services, Instant::now())));
+        cx.run_until_parked();
+        assert_eq!(workspaces(cx).len(), 1);
+        assert_eq!(tabs_of(window, cx).len(), count);
+        assert_eq!(page_of(window, cx), Some(t!("home.title").into_owned()));
+    }
+}
+
+/// A folder from another program or a second `TripleF.exe <folder>` while a window is open:
 /// a tab in that window, no second window.
 #[gpui::test]
 fn single_window_mode_opens_what_comes_from_outside_as_tabs(cx: &mut TestAppContext) {
@@ -719,12 +743,7 @@ fn win_e_with_no_window_open_brings_back_the_last_session(cx: &mut TestAppContex
     no_window_yet(cx);
     two_saved_windows(cx, true);
     let services = services(&fs);
-    let home = OpenRequest {
-        page: Some(crate::instance::Page::Home),
-        ..request(None, false)
-    };
-    let handled =
-        cx.update(|cx| crate::open_request::handle_open(cx, &services, home, Instant::now()));
+    let handled = cx.update(|cx| crate::open_request::open_win_e(cx, &services, Instant::now()));
     assert!(handled);
     settle(cx);
     assert_eq!(workspaces(cx).len(), 2);
