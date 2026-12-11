@@ -769,6 +769,14 @@ pub(crate) const GRAY: Palette = Palette {
     ..DARK
 };
 
+/// OLED theme: the frame and content are pure black. Floating controls remain distinct.
+const TRUE_DARK: Palette = Palette {
+    ground: hex(0x000000),
+    surface: hex(0x000000),
+    overlay: hex(0x171719),
+    ..DARK
+};
+
 const PREVIEW_LIGHT: Palette = Palette {
     ground: hex(0xe4efef),
     surface: hex(0xfffefd),
@@ -818,6 +826,7 @@ const GRAY_SHADE: DarkShade = DarkShade {
 static IS_DARK: AtomicBool = AtomicBool::new(false);
 /// The dark theme uses the gray shade ([`GRAY`]) instead of the near-black one ([`DARK`]).
 static DARK_GRAY: AtomicBool = AtomicBool::new(false);
+static IS_TRUE_DARK: AtomicBool = AtomicBool::new(false);
 static MICA: AtomicBool = AtomicBool::new(false);
 /// The backdrop is Acrylic rather than Mica (only counts while [`MICA`] is on).
 static ACRYLIC: AtomicBool = AtomicBool::new(false);
@@ -1186,7 +1195,8 @@ pub fn mode_preview(dark: bool, gray: bool) -> ModePreview {
         (true, true) => &GRAY,
     };
     let slot = usize::from(dark);
-    let in_use = !dark || gray == DARK_GRAY.load(Ordering::Relaxed);
+    let in_use = !dark
+        || (!IS_TRUE_DARK.load(Ordering::Relaxed) && gray == DARK_GRAY.load(Ordering::Relaxed));
     let stored = |value: u32| (value != NO_ACCENT).then(|| hex(value));
     let tinted = |value: u32| stored(value).filter(|_| in_use);
     ModePreview {
@@ -1199,6 +1209,22 @@ pub fn mode_preview(dark: bool, gray: bool) -> ModePreview {
         ink: alpha(palette.ink, palette.a_muted),
         ink_faint: alpha(palette.ink, palette.a_disabled),
         accent: stored(ACCENT[slot * 2].load(Ordering::Relaxed)).unwrap_or(palette.signal),
+    }
+}
+
+/// Colors for the True Dark theme tile.
+pub fn true_dark_preview() -> ModePreview {
+    let accent = ACCENT[2].load(Ordering::Relaxed);
+    ModePreview {
+        frame: TRUE_DARK.ground,
+        paper: TRUE_DARK.surface,
+        ink: alpha(TRUE_DARK.ink, TRUE_DARK.a_muted),
+        ink_faint: alpha(TRUE_DARK.ink, TRUE_DARK.a_disabled),
+        accent: if accent == NO_ACCENT {
+            TRUE_DARK.signal
+        } else {
+            hex(accent)
+        },
     }
 }
 
@@ -1279,8 +1305,17 @@ pub fn set_dark_gray(gray: bool) -> bool {
     changed
 }
 
+/// Applies the OLED palette independently of the saved regular dark shade.
+pub fn set_true_dark(on: bool) {
+    if IS_TRUE_DARK.swap(on, Ordering::Relaxed) != on {
+        touch();
+    }
+}
+
 fn dark_palette() -> &'static Palette {
-    if DARK_GRAY.load(Ordering::Relaxed) {
+    if IS_TRUE_DARK.load(Ordering::Relaxed) {
+        &TRUE_DARK
+    } else if DARK_GRAY.load(Ordering::Relaxed) {
         &GRAY
     } else {
         &DARK
@@ -1288,7 +1323,7 @@ fn dark_palette() -> &'static Palette {
 }
 
 fn dark_shade() -> &'static DarkShade {
-    if DARK_GRAY.load(Ordering::Relaxed) {
+    if !IS_TRUE_DARK.load(Ordering::Relaxed) && DARK_GRAY.load(Ordering::Relaxed) {
         &GRAY_SHADE
     } else {
         &BLACK_SHADE
@@ -1298,7 +1333,8 @@ fn dark_shade() -> &'static DarkShade {
 fn p() -> &'static Palette {
     match (ui_preview(), is_dark()) {
         (true, false) => &PREVIEW_LIGHT,
-        (true, true) => &PREVIEW_DARK,
+        (true, true) if !IS_TRUE_DARK.load(Ordering::Relaxed) => &PREVIEW_DARK,
+        (true, true) => &TRUE_DARK,
         (false, true) => dark_palette(),
         (false, false) => &LIGHT,
     }

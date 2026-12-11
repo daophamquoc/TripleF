@@ -1272,10 +1272,10 @@ impl Explorer {
         let grid_bench = bench
             .as_ref()
             .is_some_and(|b| b.mode() == crate::bench::BenchMode::ScrollGrid);
-        let defaults = {
-            let s = &settings.read(cx).settings;
-            (s.default_sort(), s.default_view, s.default_icon_size)
-        };
+        let s = &settings.read(cx).settings;
+        let defaults = (s.default_sort(), s.default_view, s.default_icon_size);
+        let miller =
+            bench.is_none() && s.folder_browsing == crate::settings::FolderBrowsing::MillerColumns;
 
         let mut this = Self {
             services,
@@ -1299,7 +1299,7 @@ impl Explorer {
             localized: localized_names::LocalizedNames::default(),
             details: details::DetailsView::new(),
             dimensions: dimensions::Dimensions::default(),
-            column_view: columns::ColumnView::new(),
+            column_view: columns::ColumnView::new(miller),
             pending_drop: None,
             right_press: None,
             sections: groups::Sections::new(),
@@ -1332,6 +1332,8 @@ impl Explorer {
             // The grid scroll benchmark starts in large icons.
             view_mode: if grid_bench {
                 ViewMode::Icons
+            } else if miller {
+                ViewMode::Columns
             } else {
                 defaults.1
             },
@@ -1493,6 +1495,9 @@ impl Explorer {
         // defaults follow and tabs changed by hand keep theirs.
         // Folder placement always follows the setting.
         let policy = self.folder_view_settings(settings.remember_folder_views);
+        let miller = self.bench.is_none()
+            && settings.folder_browsing == crate::settings::FolderBrowsing::MillerColumns;
+        let browsing_changed = self.column_view.set_miller(miller);
         let defaults = (
             settings.default_sort(),
             settings.default_view,
@@ -1522,10 +1527,13 @@ impl Explorer {
             }
             if follow_view {
                 self.set_icon_size(defaults.2);
-                if defaults.1 != self.view_mode {
+                if !self.miller_active() {
                     self.set_view_mode(defaults.1, cx);
                 }
             }
+        }
+        if browsing_changed {
+            self.apply_browsing_layout(cx);
         }
         let show_hidden = settings.show_hidden;
         // Hidden rules (dotfiles, protected system files) live in core; set them and check whether

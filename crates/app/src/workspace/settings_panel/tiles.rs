@@ -42,7 +42,10 @@ impl TileLook {
 
     /// The light or dark theme, whatever the current one is.
     fn mode(dark: bool, gray: bool) -> Self {
-        let look = theme::mode_preview(dark, gray);
+        Self::from_preview(theme::mode_preview(dark, gray))
+    }
+
+    fn from_preview(look: theme::ModePreview) -> Self {
         Self {
             frame: look.frame,
             paper: look.paper,
@@ -376,6 +379,15 @@ fn themes(
         ));
     }
     options.push((ThemeMode::System, None, t!("settings.theme_system"), system));
+    if !shades {
+        options.push((
+            ThemeMode::TrueDark,
+            None,
+            t!("settings.theme_true_dark"),
+            mini_window(TileLook::from_preview(theme::true_dark_preview()), width)
+                .into_any_element(),
+        ));
+    }
     let mut picks = Vec::new();
     let mut at = None;
     let tiles = options

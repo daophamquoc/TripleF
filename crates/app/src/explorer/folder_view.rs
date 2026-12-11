@@ -169,7 +169,12 @@ impl Explorer {
         // being left shouldn't be re-sorted for the moment it stays on screen.
         self.sort = sort;
         self.set_icon_size(remembered.map_or(self.folder_view.defaults.2, |v| v.icons));
-        self.set_view_mode(view, cx);
+        let layout = if self.column_view.prefers_miller() {
+            ViewMode::Columns
+        } else {
+            view
+        };
+        self.set_view_mode(layout, cx);
     }
 
     /// Whether `path` is the Downloads known folder (from the places loaded off the UI thread; none
@@ -201,7 +206,7 @@ impl Explorer {
     /// every such step would throw the user out of the columns, so these keep the tab's view and
     /// sort.
     fn columns_move(&self, target: &Path) -> bool {
-        if self.view_mode != ViewMode::Columns {
+        if self.view_mode != ViewMode::Columns || self.miller_active() {
             return false;
         }
         let Some(here) = self.display_path() else {
@@ -251,14 +256,54 @@ impl Explorer {
         };
         self.folder_view.applied = true;
         self.folder_view.downloads = false;
-        let view = FolderView {
-            view: self.view_mode,
-            icons: self.icons.size,
-            column: self.sort.column,
-            ascending: self.sort.ascending,
-            then: self.sort.then,
+        let miller = self.miller_active();
+        let (_, default_view, default_icons) = self.folder_view.defaults;
+        FolderViewStore::global(cx).update(cx, |store, cx| {
+            // Sorting in Miller Columns must not replace the folder's Standard layout.
+            let (view, icons) = if miller {
+                store
+                    .lookup(&path)
+                    .map_or((default_view, default_icons), |saved| {
+                        (saved.view, saved.icons)
+                    })
+            } else {
+                (self.view_mode, self.icons.size)
+            };
+            store.record(
+                &path,
+                FolderView {
+                    view,
+                    icons,
+                    column: self.sort.column,
+                    ascending: self.sort.ascending,
+                    then: self.sort.then,
+                },
+                cx,
+            );
+        });
+    }
+
+    /// Apply the selected browsing layout without recording it as a per-folder choice.
+    pub(super) fn apply_browsing_layout(&mut self, cx: &mut Context<Self>) {
+        if self.column_view.prefers_miller() {
+            self.set_view_mode(ViewMode::Columns, cx);
+            return;
+        }
+        let path = self
+            .pending
+            .as_ref()
+            .map(|nav| nav.path.as_path())
+            .or_else(|| self.display_path());
+        let remembered = if self.folder_view.enabled {
+            path.and_then(|path| {
+                FolderViewStore::global(cx).update(cx, |store, _| store.lookup(path))
+            })
+        } else {
+            None
         };
-        FolderViewStore::global(cx).update(cx, |s, cx| s.record(&path, view, cx));
+        let (_, view, icons) = self.folder_view.defaults;
+        self.set_icon_size(remembered.map_or(icons, |saved| saved.icons));
+        self.set_view_mode(remembered.map_or(view, |saved| saved.view), cx);
     }
 
     /// Settings changed: follow the switch, and say how new defaults apply to this tab.
@@ -298,7 +343,12 @@ impl Explorer {
                     |p| self.unremembered_view(p),
                 );
                 self.folder_view.downloads = here.as_deref().is_some_and(|p| self.is_downloads(p));
-                self.show_view(sort, view, self.folder_view.defaults.2, cx);
+                let layout = if self.column_view.prefers_miller() {
+                    ViewMode::Columns
+                } else {
+                    view
+                };
+                self.show_view(sort, layout, self.folder_view.defaults.2, cx);
             }
         }
         if loaded && !self.folder_view.loaded {
@@ -314,7 +364,12 @@ impl Explorer {
                     self.folder_view.applied = true;
                     self.folder_view.downloads = false;
                     let sort = self.spec_of(view);
-                    self.show_view(sort, view.view, view.icons, cx);
+                    let layout = if self.column_view.prefers_miller() {
+                        ViewMode::Columns
+                    } else {
+                        view.view
+                    };
+                    self.show_view(sort, layout, view.icons, cx);
                 } else {
                     self.apply_downloads_default(cx);
                 }

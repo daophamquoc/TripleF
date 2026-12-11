@@ -13,7 +13,7 @@ use rust_i18n::t;
 use super::rows::{card, choice, switch};
 use super::{Page, SettingsPanel};
 use crate::assets::Icon;
-use crate::settings::{LastTabAction, NewTabAction, TabLayout};
+use crate::settings::{FolderBrowsing, LastTabAction, NewTabAction, TabLayout};
 
 /// Side or top.
 pub(super) fn tab_layout_options() -> [(TabLayout, Cow<'static, str>); 2] {
@@ -46,6 +46,34 @@ pub(super) fn one_tab_per_folder(p: &Page<'_>, _: &mut Context<SettingsPanel>) -
         switch("one-tab-per-folder", p.s.one_tab_per_folder, |st| {
             st.one_tab_per_folder = !st.one_tab_per_folder;
         }),
+    )
+}
+
+pub(super) fn folder_browsing_options() -> [(FolderBrowsing, Cow<'static, str>); 2] {
+    [
+        (
+            FolderBrowsing::Standard,
+            t!("settings.folder_browsing_standard"),
+        ),
+        (
+            FolderBrowsing::MillerColumns,
+            t!("settings.folder_browsing_miller"),
+        ),
+    ]
+}
+
+pub(super) fn folder_browsing(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    card(
+        Icon::ViewColumns,
+        t!("settings.folder_browsing"),
+        None,
+        choice(
+            "folder-browsing",
+            &folder_browsing_options(),
+            p.s.folder_browsing,
+            |st, v| st.folder_browsing = v,
+            p.ui,
+        ),
     )
 }
 

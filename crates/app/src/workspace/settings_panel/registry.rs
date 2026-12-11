@@ -553,7 +553,7 @@ pub(super) static ROWS: &[Row] = &[
         "settings.theme",
         appearance::theme,
     )
-    .words(&["dark mode", "light mode"])
+    .words(&["dark mode", "light mode", "true dark", "oled", "amoled"])
     .holds(plain!(theme, |s| appearance::theme_label(s.theme))),
     // Which dark theme Dark and System use; a setting of its own, reset on its own.
     Row::new(
@@ -926,6 +926,17 @@ pub(super) static ROWS: &[Row] = &[
     .words(&["expand", "tree"])
     .holds(on_off!(details_tree)),
     // Tabs and windows.
+    Row::new(
+        (P::TabsWindows, G::Tabs, 15),
+        "folder-browsing",
+        "settings.folder_browsing",
+        tabs_sidebar::folder_browsing,
+    )
+    .words(&["miller", "columns", "folder layout"])
+    .holds(plain!(folder_browsing, |s| label_of(
+        &tabs_sidebar::folder_browsing_options(),
+        &s.folder_browsing
+    ))),
     Row::new(
         (P::TabsWindows, G::Tabs, 10),
         "tabs",

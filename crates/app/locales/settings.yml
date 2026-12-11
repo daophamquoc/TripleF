@@ -92,6 +92,10 @@ settings.theme_light:
   ru: "Светлая"
   fr: "Clair"
   ko: "밝게"
+settings.theme_true_dark:
+  en: "True Dark"
+settings.theme_true_dark_note:
+  en: "Pure black for OLED displays. Background effects are paused while this theme is active."
 settings.theme_dark:
   en: Dark
   zh-TW: 深色
@@ -1423,6 +1427,12 @@ settings.tabs:
   ru: "Расположение вкладок"
   fr: "Position des onglets"
   ko: "탭 위치"
+settings.folder_browsing:
+  en: "Folder browsing"
+settings.folder_browsing_standard:
+  en: "Standard"
+settings.folder_browsing_miller:
+  en: "Miller Columns"
 settings.tabs_side:
   en: Sidebar
   zh-TW: 側邊欄
@@ -2776,6 +2786,17 @@ settings.version_line:
   ru: "Версия %{version}"
   fr: "Version %{version}"
   ko: "버전 %{version}"
+settings.about_upstream:
+  en: "TripleF is developed from Arke."
+  zh-TW: "TripleF 基於 Arke 開發。"
+  zh-CN: "TripleF 基于 Arke 开发。"
+  de: "TripleF basiert auf Arke."
+  es: "TripleF se desarrolla a partir de Arke."
+  pt-BR: "TripleF é desenvolvido a partir do Arke."
+  ja: "TripleF は Arke をベースに開発されています。"
+  ru: "TripleF разработан на основе Arke."
+  fr: "TripleF est développé à partir d’Arke."
+  ko: "TripleF는 Arke를 기반으로 개발되었습니다."
 settings.about_legal:
   en: "TripleF is free software under the AGPL-3.0 and comes with no warranty."
   zh-TW: "TripleF 是採用 AGPL-3.0 授權的自由軟體，不提供任何擔保。"

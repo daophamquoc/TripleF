@@ -647,7 +647,10 @@ impl Explorer {
                 return;
             }
             if shell.opens_with_arke(&path) {
-                log::info!("{} opens with TripleF: not handed to Windows", path.display());
+                log::info!(
+                    "{} opens with TripleF: not handed to Windows",
+                    path.display()
+                );
                 let error = crate::shell::ShellError::OpensWithArke;
                 let _ = tx.send(AppEvent::OpenFailed { path, error });
                 return;
@@ -964,7 +967,13 @@ impl Explorer {
             }
             return true;
         }
-        if !crate::prefs::single_click() || m.control || m.shift || m.alt || self.renaming.is_some()
+        let miller_folder = self.miller_active() && self.path_at(ix).is_some_and(|(_, dir)| dir);
+        if !(crate::prefs::single_click() || miller_folder)
+            || m.control
+            || m.shift
+            || m.alt
+            || m.platform
+            || self.renaming.is_some()
         {
             return false;
         }

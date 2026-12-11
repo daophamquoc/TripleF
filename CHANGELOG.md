@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 (2026-12-11)
+
+### Features
+
+- Choose Miller Columns in Settings → Tabs and windows to browse folders across ancestor columns. Standard remains the default.
+- Choose True Dark in Settings → Appearance → Theme for a pure black OLED background.
+- The About page credits Arke and links to the original repository.
+
 ## 1.0.0 (2026-12-10)
 
 ### Features

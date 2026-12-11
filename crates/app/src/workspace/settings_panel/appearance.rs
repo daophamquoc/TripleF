@@ -50,13 +50,13 @@ pub(super) fn custom_accent(accent: Accent) -> bool {
     )
 }
 
-/// Theme: Light, Dark or System as tiles; which dark theme they use is the line under them.
+/// Theme tiles with a note when True Dark is active.
 pub(super) fn theme(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     let focus = &p.panel.radios[0];
     row_over(
         Icon::Theme,
         t!("settings.theme"),
-        None,
+        (p.s.theme == ThemeMode::TrueDark).then(|| t!("settings.theme_true_dark_note")),
         None,
         mode_tiles(p.s, focus, held(focus, p.window), THEME_TILE),
     )
@@ -263,6 +263,7 @@ pub(super) fn theme_label(mode: ThemeMode) -> Cow<'static, str> {
         ThemeMode::System => t!("settings.theme_system"),
         ThemeMode::Light => t!("settings.theme_light"),
         ThemeMode::Dark => t!("settings.theme_dark"),
+        ThemeMode::TrueDark => t!("settings.theme_true_dark"),
     }
 }
 

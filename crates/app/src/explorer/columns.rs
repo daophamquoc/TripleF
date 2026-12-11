@@ -24,10 +24,13 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use arke_core::filetype::FileKind;
-use arke_core::{DeltaOutcome, DirModel, DirService, Entry, IoEvent, NavKind, service};
+use arke_core::{
+    DeltaOutcome, DirModel, DirService, Entry, IoEvent, ListOptions, NavKind, service,
+};
 use gpui::{
-    AnyElement, ClickEvent, Context, Div, Entity, MouseDownEvent, Pixels, ScrollStrategy,
-    SharedString, UniformListScrollHandle, Window, div, prelude::*, px, svg, uniform_list,
+    AnyElement, ClickEvent, Context, Div, Entity, MouseDownEvent, Pixels, ScrollHandle,
+    ScrollStrategy, SharedString, UniformListScrollHandle, Window, div, prelude::*, px, relative,
+    svg, uniform_list,
 };
 use rust_i18n::t;
 
@@ -115,6 +118,10 @@ fn parent_level(here: &Path) -> Option<ParentLevel> {
 pub(super) struct ColumnView {
     /// Left column (the parent folder).
     parent: Option<ParentColumn>,
+    miller: bool,
+    ancestors: Vec<ParentColumn>,
+    ancestry_for: Option<ParentLevel>,
+    ancestor_scroll: Option<ScrollHandle>,
     /// A column was dragged but its width is not saved yet (saved on release).
     resized: Option<ViewColumn>,
     /// Pressed on a divider: which column, where (x), and the column's width then (until
@@ -123,9 +130,13 @@ pub(super) struct ColumnView {
 }
 
 impl ColumnView {
-    pub(super) const fn new() -> Self {
+    pub(super) const fn new(miller: bool) -> Self {
         Self {
             parent: None,
+            miller,
+            ancestors: Vec::new(),
+            ancestry_for: None,
+            ancestor_scroll: None,
             resized: None,
             drag: None,
         }
@@ -134,6 +145,26 @@ impl ColumnView {
     /// Drops the parent's column, and its watch with it.
     pub(super) fn close_parent(&mut self) {
         self.parent = None;
+        self.clear_ancestors();
+    }
+
+    fn clear_ancestors(&mut self) {
+        self.ancestors.clear();
+        self.ancestry_for = None;
+        self.ancestor_scroll = None;
+    }
+
+    pub(super) fn prefers_miller(&self) -> bool {
+        self.miller
+    }
+
+    pub(super) fn set_miller(&mut self, enabled: bool) -> bool {
+        if self.miller == enabled {
+            return false;
+        }
+        self.miller = enabled;
+        self.clear_ancestors();
+        true
     }
 }
 
@@ -144,21 +175,26 @@ impl Explorer {
         self.view_mode == ViewMode::Columns && !self.search.mode
     }
 
+    pub(super) fn miller_active(&self) -> bool {
+        self.column_view.miller && self.columns_active()
+    }
+
     /// Called on every render: in column view, list the parent after a folder change. Nothing to
     /// do while it stays the parent.
     pub(super) fn sync_parent_column(&mut self) {
         if self.view_mode != ViewMode::Columns {
-            // Left the column view: the parent's watch goes with it.
-            self.column_view.parent = None;
+            self.column_view.close_parent();
             return;
         }
         if self.search.mode {
+            self.column_view.clear_ancestors();
             return;
         }
         let Some(level) = self.current_path().and_then(parent_level) else {
-            self.column_view.parent = None;
+            self.column_view.close_parent();
             return;
         };
+        self.sync_ancestors(&level);
         if self
             .column_view
             .parent
@@ -200,6 +236,72 @@ impl Explorer {
         });
     }
 
+    /// Keep the common ancestor columns and their live listings when the path changes.
+    fn sync_ancestors(&mut self, parent: &ParentLevel) {
+        if !self.miller_active() || self.column_view.ancestry_for.as_ref() == Some(parent) {
+            return;
+        }
+
+        let mut dirs = Vec::new();
+        if let ParentLevel::Folder(dir) = parent {
+            let mut dir = dir.clone();
+            while let Some(ancestor) = arke_core::path::parent(&dir) {
+                dir = ancestor;
+                dirs.push(dir.clone());
+            }
+        }
+        dirs.reverse();
+
+        let common = self
+            .column_view
+            .ancestors
+            .iter()
+            .zip(&dirs)
+            .take_while(|(column, dir)| {
+                matches!(&column.level, ParentLevel::Folder(path) if super::same_folder(path, dir))
+            })
+            .count();
+        self.column_view.ancestors.truncate(common);
+        for dir in dirs.into_iter().skip(common) {
+            let listing = self.list_parent(dir.clone());
+            self.column_view.ancestors.push(ParentColumn {
+                level: ParentLevel::Folder(dir),
+                listing: Some(listing),
+                scroll: UniformListScrollHandle::new(),
+            });
+        }
+        self.column_view.ancestry_for = Some(parent.clone());
+
+        let len = self.column_view.ancestors.len();
+        if len > 0 {
+            self.column_view
+                .ancestor_scroll
+                .get_or_insert_with(ScrollHandle::new)
+                .scroll_to_item(len - 1);
+        }
+    }
+
+    fn column_child(&self, ancestor: Option<usize>) -> Option<&Path> {
+        if let Some(index) = ancestor {
+            let next = self
+                .column_view
+                .ancestors
+                .get(index + 1)
+                .or(self.column_view.parent.as_ref());
+            if let Some(ParentLevel::Folder(path)) = next.map(|column| &column.level) {
+                return Some(path);
+            }
+        }
+        self.current_path()
+    }
+
+    fn browsing_column(&self, ancestor: Option<usize>) -> Option<&ParentColumn> {
+        match ancestor {
+            Some(index) => self.column_view.ancestors.get(index),
+            None => self.column_view.parent.as_ref(),
+        }
+    }
+
     /// Starts listing and watching `dir` for the parent column.
     fn list_parent(&self, dir: PathBuf) -> ParentListing {
         let id = NEXT_LISTING.fetch_add(1, Ordering::Relaxed);
@@ -225,52 +327,55 @@ impl Explorer {
         }
     }
 
-    /// The parent folder's listing, when the column lists one.
-    fn parent_listing_mut(&mut self) -> Option<&mut ParentListing> {
+    fn column_listings(&mut self) -> impl Iterator<Item = &mut ParentListing> {
         self.column_view
             .parent
-            .as_mut()
-            .and_then(|c| c.listing.as_mut())
+            .iter_mut()
+            .chain(&mut self.column_view.ancestors)
+            .filter_map(|column| column.listing.as_mut())
     }
 
-    /// F5, hidden items toggled, or a failed listing retried: list the parent folder again (what
-    /// it shows stays until the new listing arrives).
+    /// F5 or hidden items changed: refresh the visible browsing columns.
     pub(super) fn parent_relist(&mut self) {
         let opts = self.tree_list_options();
-        if let Some(listing) = self.parent_listing_mut() {
+        for listing in self.column_listings() {
             listing.failed = None;
             listing.model.generation = listing.service.navigate(listing.model.path.clone(), opts);
         }
     }
 
-    /// The sort changed: the parent column follows.
+    /// The browsing columns share the current folder's sort.
     pub(super) fn parent_resort(&mut self) {
-        let spec = self.sort;
         let opts = self.tree_list_options();
-        let Some(listing) = self.parent_listing_mut() else {
-            return;
-        };
-        let model = &mut listing.model;
-        if model.sorted_by == spec {
-            return;
-        }
-        if model.entries.len() <= super::tree::INLINE_RESORT_MAX {
-            let sorted = service::resort(&model.entries, spec);
-            model.replace_sorted(Arc::new(sorted), spec);
-        } else {
-            model.generation = listing.service.navigate(model.path.clone(), opts);
+        for listing in self.column_listings() {
+            resort_column(listing, opts);
         }
     }
 
     /// A listing, change or failure for the parent column's folder.
     pub(super) fn handle_parent_io(&mut self, id: u64, event: IoEvent, cx: &mut Context<Self>) {
         let opts = self.tree_list_options();
-        let here = self.current_path().map(Path::to_path_buf);
+        let matches_listing = |column: &ParentColumn| {
+            column
+                .listing
+                .as_ref()
+                .is_some_and(|listing| listing.id == id)
+        };
+        let ancestor = self.column_view.ancestors.iter().position(matches_listing);
+        let here = self.column_child(ancestor).map(Path::to_path_buf);
         let here_name = here.as_deref().and_then(arke_core::path::leaf_name);
-        let Some(column) = self.column_view.parent.as_mut() else {
+        let column = match ancestor {
+            Some(index) => self.column_view.ancestors.get_mut(index),
+            None => self
+                .column_view
+                .parent
+                .as_mut()
+                .filter(|column| matches_listing(column)),
+        };
+        let Some(column) = column else {
             return;
         };
-        let Some(listing) = column.listing.as_mut().filter(|l| l.id == id) else {
+        let Some(listing) = &mut column.listing else {
             return;
         };
         let current = listing.service.current_gen();
@@ -314,9 +419,10 @@ impl Explorer {
         };
         if relist {
             listing.model.generation = listing.service.navigate(listing.model.path.clone(), opts);
+        } else if listing.failed.is_none() {
+            // A listing requested before the sort last changed arrives in the old order.
+            resort_column(listing, opts);
         }
-        // A listing requested before the sort last changed arrives in the old order.
-        self.parent_resort();
         cx.notify();
     }
 
@@ -359,11 +465,12 @@ impl Explorer {
     )]
     fn render_parent_rows(
         &mut self,
+        ancestor: Option<usize>,
         range: Range<usize>,
         window: &Window,
         cx: &mut Context<Self>,
     ) -> Vec<AnyElement> {
-        let Some(column) = &self.column_view.parent else {
+        let Some(column) = self.browsing_column(ancestor) else {
             return Vec::new();
         };
         let Some(listing) = &column.listing else {
@@ -371,26 +478,27 @@ impl Explorer {
         };
         let entries = Arc::clone(&listing.model.entries);
         let dir = listing.model.path.clone();
-        let here = self.current_path().map(Path::to_path_buf);
+        let here = self.column_child(ancestor).map(Path::to_path_buf);
         let shares = super::view::cells::lists_shares(Some(&dir));
         // System icons for .exe/.lnk/.ico like the middle column, loaded after it so they don't
         // compete.
-        let images: Vec<Option<Arc<gpui::RenderImage>>> = if self.media_ok(&dir, cx) {
-            let icon_px =
-                crate::media::icon_source_px(f32::from(theme::icon()), self.measured.ui_scale);
-            let keys: Vec<Option<MediaKey>> = range
-                .clone()
-                .map(|ix| {
-                    entries
-                        .get(ix)
-                        .and_then(|e| MediaKey::for_entry(&dir, e, false))
-                        .map(|k| k.with_icon_px(icon_px))
-                })
-                .collect();
-            self.side_images(&keys, cx)
-        } else {
-            Vec::new()
-        };
+        let images: Vec<Option<Arc<gpui::RenderImage>>> =
+            if ancestor.is_none() && self.media_ok(&dir, cx) {
+                let icon_px =
+                    crate::media::icon_source_px(f32::from(theme::icon()), self.measured.ui_scale);
+                let keys: Vec<Option<MediaKey>> = range
+                    .clone()
+                    .map(|ix| {
+                        entries
+                            .get(ix)
+                            .and_then(|e| MediaKey::for_entry(&dir, e, false))
+                            .map(|k| k.with_icon_px(icon_px))
+                    })
+                    .collect();
+                self.side_images(&keys, cx)
+            } else {
+                Vec::new()
+            };
         let known = self.known_folders(Some(&dir), &entries, range.clone(), cx);
         let show_ext = self.display.show_extensions;
         let width = self.parent_column_drawn();
@@ -404,7 +512,9 @@ impl Explorer {
             .filter_map(|ix| entries.get(ix).map(|e| (ix, e)))
             .map(|(ix, entry)| {
                 let path = dir.join(&*entry.name);
-                let current = here.as_deref() == Some(path.as_path());
+                let current = here
+                    .as_deref()
+                    .is_some_and(|here| super::same_folder(here, &path));
                 let is_cut = faded.get(ix - start).copied().unwrap_or(false);
                 let is_dir = entry.is_dir_like();
                 let name: Arc<str> = Arc::clone(&entry.name);
@@ -414,15 +524,20 @@ impl Explorer {
                 let drop_to = is_dir.then(|| path.clone());
                 div()
                     .id(("parent-col", ix))
-                    .debug_selector(move || format!("parent-row-{ix}"))
+                    .debug_selector(move || match ancestor {
+                        Some(column) => format!("miller-row-{column}-{ix}"),
+                        None => format!("parent-row-{ix}"),
+                    })
                     // Its item drags like a list row's (#525).
-                    .on_drag(
-                        DraggedFiles::from_parent_column(me.downgrade(), ix),
-                        |dragged, grab, _, cx| {
-                            let preview = DragPreview::start(dragged, grab, cx);
-                            cx.new(|_| preview)
-                        },
-                    )
+                    .when(ancestor.is_none(), |d| {
+                        d.on_drag(
+                            DraggedFiles::from_parent_column(me.downgrade(), ix),
+                            |dragged, grab, _, cx| {
+                                let preview = DragPreview::start(dragged, grab, cx);
+                                cx.new(|_| preview)
+                            },
+                        )
+                    })
                     .when(cut, |d| {
                         d.tooltip(crate::workspace::tooltip(SharedString::from(&*entry.name)))
                     })
@@ -548,8 +663,38 @@ impl Explorer {
 
     /// Left column of the column view.
     pub(super) fn render_parent_column(&self, cx: &mut Context<Self>) -> AnyElement {
+        self.render_browsing_column(None, cx)
+    }
+
+    pub(super) fn render_ancestor_columns(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let scroll = self.column_view.ancestor_scroll.as_ref()?;
+        let count = self.column_view.ancestors.len();
+        (count > 0).then(|| {
+            div()
+                .id("miller-ancestors")
+                .debug_selector(|| "miller-ancestors".to_owned())
+                .flex()
+                .h_full()
+                .max_w(relative(0.45))
+                .overflow_x_scroll()
+                .track_scroll(scroll)
+                .children((0..count).map(|index| self.render_browsing_column(Some(index), cx)))
+                .into_any_element()
+        })
+    }
+
+    fn render_browsing_column(
+        &self,
+        ancestor: Option<usize>,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
         let column = div()
-            .debug_selector(|| "parent-column".to_owned())
+            .debug_selector(move || {
+                ancestor.map_or_else(
+                    || "parent-column".to_owned(),
+                    |index| format!("miller-ancestor-{index}"),
+                )
+            })
             .w(self.parent_column_drawn())
             .flex_none()
             .h_full()
@@ -558,7 +703,7 @@ impl Explorer {
             .pt(theme::s_4())
             .border_r_1()
             .border_color(theme::line());
-        let Some(parent) = &self.column_view.parent else {
+        let Some(parent) = self.browsing_column(ancestor) else {
             return column.into_any_element();
         };
         let (column, len) = match &parent.listing {
@@ -591,10 +736,10 @@ impl Explorer {
         column
             .child(
                 uniform_list(
-                    "parent-column",
+                    ancestor.map_or_else(|| "parent-column".to_owned(), |i| format!("miller-column-{i}")),
                     len,
-                    cx.processor(|this, range: Range<usize>, window, cx| {
-                        this.render_parent_rows(range, window, cx)
+                    cx.processor(move |this, range: Range<usize>, window, cx| {
+                        this.render_parent_rows(ancestor, range, window, cx)
                     }),
                 )
                 .track_scroll(&parent.scroll)
@@ -653,7 +798,15 @@ impl Explorer {
         let parent = self.parent_column_drawn();
         match col {
             ViewColumn::Parent => parent,
-            ViewColumn::Current => (self.list_bounds.get().size.width - parent).max(px(0.)),
+            ViewColumn::Current => {
+                let ancestors = self
+                    .column_view
+                    .ancestor_scroll
+                    .as_ref()
+                    .filter(|_| self.miller_active() && !self.column_view.ancestors.is_empty())
+                    .map_or(px(0.), |scroll| scroll.bounds().size.width);
+                (self.list_bounds.get().size.width - parent - ancestors).max(px(0.))
+            }
         }
     }
 
@@ -863,6 +1016,19 @@ pub(super) fn accept_drops<E: InteractiveElement>(
         place.look(Look::Not).not_for_favorites()
     };
     d.drop_target(place)
+}
+
+fn resort_column(listing: &mut ParentListing, opts: ListOptions) {
+    let model = &mut listing.model;
+    if model.sorted_by == opts.sort {
+        return;
+    }
+    if model.entries.len() <= super::tree::INLINE_RESORT_MAX {
+        let sorted = service::resort(&model.entries, opts.sort);
+        model.replace_sorted(Arc::new(sorted), opts.sort);
+    } else {
+        model.generation = listing.service.navigate(model.path.clone(), opts);
+    }
 }
 
 /// The parent column when its folder couldn't be listed: why, like the list's own error page.

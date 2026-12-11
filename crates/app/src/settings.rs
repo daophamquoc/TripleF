@@ -181,6 +181,14 @@ pub(crate) enum TabLayout {
     Horizontal,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum FolderBrowsing {
+    #[default]
+    Standard,
+    MillerColumns,
+}
+
 /// Where the navigation group (back, forward, refresh, edit layout) is drawn (#707). Not in the
 /// title bar: there it would take the tabs' room, and the sidebar's top row is in that band
 /// already.
@@ -229,7 +237,7 @@ pub(crate) enum LastTabAction {
     Home,
 }
 
-/// Dark, light, or follow the system.
+/// Light, dark, pure black, or follow the system.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum ThemeMode {
@@ -237,6 +245,7 @@ pub(crate) enum ThemeMode {
     System,
     Light,
     Dark,
+    TrueDark,
 }
 
 /// Accent color for selection, focus and buttons. Stored as a string: `"arke"` (default orange),
@@ -855,6 +864,7 @@ pub(crate) struct Settings {
     /// Recent folders, newest first (for Ctrl+T).
     pub(crate) recent: Vec<PathBuf>,
     pub(crate) tab_layout: TabLayout,
+    pub(crate) folder_browsing: FolderBrowsing,
     /// Where the tab strip is drawn with the tabs on top (layout edit mode).
     pub(crate) tab_strip_place: TabStripPlace,
     /// Opening a folder in a new tab switches to a tab already showing it instead.
@@ -1193,6 +1203,7 @@ impl Default for Settings {
             recycle_pinned: true,
             recent: Vec::new(),
             tab_layout: TabLayout::default(),
+            folder_browsing: FolderBrowsing::default(),
             tab_strip_place: TabStripPlace::default(),
             one_tab_per_folder: true,
             new_tab: NewTabAction::default(),

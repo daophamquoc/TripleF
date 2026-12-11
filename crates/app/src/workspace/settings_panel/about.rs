@@ -180,6 +180,7 @@ fn about_header() -> AnyElement {
                             .into_owned(),
                         ),
                 )
+                .child(about_upstream())
                 .child(about_legal())
                 .child(about_star()),
         )
@@ -198,6 +199,27 @@ fn about_star() -> AnyElement {
             t!("settings.star_on_github"),
             |_, _, cx| super::super::update_page::open_url(crate::build_info::SOURCE_URL, cx),
         ))
+        .into_any_element()
+}
+
+/// Credits the upstream project and links directly to its repository.
+fn about_upstream() -> AnyElement {
+    div()
+        .pt(theme::s_4())
+        .flex()
+        .flex_wrap()
+        .items_center()
+        .gap_x(theme::s_8())
+        .text_size(theme::fs_12())
+        .text_color(theme::text_muted())
+        .child(t!("settings.about_upstream").into_owned())
+        .child(
+            crate::components::Link::new("about-upstream", "Koimsurai/Arke")
+                .key_stop()
+                .on_click(|_, _, cx| {
+                    super::super::update_page::open_url("https://github.com/Koimsurai/Arke", cx);
+                }),
+        )
         .into_any_element()
 }
 

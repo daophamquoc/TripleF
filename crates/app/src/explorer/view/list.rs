@@ -1396,7 +1396,8 @@ impl Explorer {
             }
         } else {
             let view_len = self.view().map(|v| v.len());
-            match &self.model {
+            let mut rendered_rows = false;
+            let body = match &self.model {
                 _ if self.blank_disc.is_some() && view_len.unwrap_or(0) == 0 => {
                     Self::blank_disc_page(cx)
                 }
@@ -1434,28 +1435,8 @@ impl Explorer {
                     self.grid_list(view_len.unwrap_or(0), focused, cx)
                 }
                 Some(_) => {
-                    let list = self.details_list(view_len.unwrap_or(0), focused, cx);
-                    if self.columns_active() {
-                        div()
-                            .relative()
-                            .flex()
-                            .flex_1()
-                            .min_h_0()
-                            .child(self.render_parent_column(cx))
-                            .child(
-                                div()
-                                    .flex()
-                                    .flex_col()
-                                    .flex_1()
-                                    .min_w_0()
-                                    .pt(theme::s_4())
-                                    .child(list),
-                            )
-                            .child(self.render_parent_divider(cx))
-                            .into_any_element()
-                    } else {
-                        list
-                    }
+                    rendered_rows = true;
+                    self.details_list(view_len.unwrap_or(0), focused, cx)
                 }
                 None if self.failed.is_some() => match &self.failed {
                     Some(failed) => self.render_failed(failed, cx),
@@ -1463,6 +1444,40 @@ impl Explorer {
                 },
                 None if self.error.is_some() => message(t!("list.cannot_show").to_string().into()),
                 None => message(t!("info.loading").to_string().into()),
+            };
+            if self.columns_active()
+                && (rendered_rows || self.miller_active() && self.model.is_some())
+            {
+                let columns = div()
+                    .relative()
+                    .flex()
+                    .flex_1()
+                    .min_w_0()
+                    .min_h_0()
+                    .child(self.render_parent_column(cx))
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .flex_1()
+                            .min_w_0()
+                            .pt(theme::s_4())
+                            .child(body),
+                    )
+                    .child(self.render_parent_divider(cx));
+                if let Some(ancestors) = self.render_ancestor_columns(cx) {
+                    div()
+                        .flex()
+                        .flex_1()
+                        .min_h_0()
+                        .child(ancestors)
+                        .child(columns)
+                        .into_any_element()
+                } else {
+                    columns.into_any_element()
+                }
+            } else {
+                body
             }
         }
     }

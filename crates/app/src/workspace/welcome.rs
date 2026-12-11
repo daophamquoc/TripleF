@@ -397,6 +397,7 @@ fn theme_name(s: &Settings) -> Cow<'static, str> {
         ThemeMode::Light => t!("settings.theme_light"),
         ThemeMode::Dark if s.dark_shade == DarkShade::Gray => t!("settings.theme_gray"),
         ThemeMode::Dark => t!("settings.theme_dark"),
+        ThemeMode::TrueDark => t!("settings.theme_true_dark"),
     }
 }
 

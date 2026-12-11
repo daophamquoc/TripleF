@@ -1004,3 +1004,51 @@ fn the_column_view_selects_with_a_marquee(cx: &mut TestAppContext) {
     cx.simulate_mouse_up(in_parent, MouseButton::Left, none);
     assert_eq!(view.update(cx, |v, _| selected_names(v)).len(), 4);
 }
+
+#[gpui::test]
+fn miller_columns_keep_ancestors_and_open_folders_with_one_click(cx: &mut TestAppContext) {
+    use crate::settings::FolderBrowsing;
+
+    let fs = FakeFs::new();
+    fs.insert_dir(r"C:\", vec![dir("a"), dir("other")]);
+    fs.insert_dir(r"C:\a", vec![dir("b")]);
+    fs.insert_dir(r"C:\a\b", vec![dir("c")]);
+    fs.insert_dir(r"C:\a\b\c", vec![dir("empty")]);
+    fs.insert_dir(r"C:\a\b\c\empty", vec![]);
+    fs.insert_dir(r"C:\other", vec![file("other.txt", 1)]);
+    let (ws, cx) = setup_workspace(cx, fs, r"C:\a\b\c");
+    let view = ws.update(cx, |ws, _| ws.active_view().clone());
+    wait_until(cx, &view, "load", loaded(r"C:\a\b\c"));
+    cx.simulate_resize(gpui::size(px(1800.), px(800.)));
+    assert!(cx.debug_bounds("miller-ancestors").is_none());
+
+    let set_browsing = |cx: &mut VisualTestContext, mode| {
+        cx.update(|_, cx| {
+            SettingsStore::global(cx).update(cx, |s, cx| {
+                s.update(|st| st.folder_browsing = mode, cx);
+            });
+        });
+        cx.run_until_parked();
+    };
+    set_browsing(cx, FolderBrowsing::MillerColumns);
+    wait_until(cx, &view, "parent column", |v| {
+        v.parent_column_names() == ["c"]
+    });
+    assert!(cx.debug_bounds("miller-ancestor-0").is_some());
+    assert!(cx.debug_bounds("miller-ancestor-1").is_some());
+
+    let empty = centre(cx, "name:empty");
+    cx.simulate_click(empty, Modifiers::none());
+    wait_until(cx, &view, "empty folder", loaded(r"C:\a\b\c\empty"));
+    assert!(cx.debug_bounds("miller-ancestor-2").is_some());
+    assert!(cx.debug_bounds("parent-column").is_some());
+
+    cx.dispatch_action(crate::explorer::MoveLeft);
+    wait_until(cx, &view, "back to parent", loaded(r"C:\a\b\c"));
+    set_browsing(cx, FolderBrowsing::Standard);
+    assert!(cx.debug_bounds("miller-ancestors").is_none());
+    assert_eq!(
+        view.read_with(cx, |v, _| v.view_mode),
+        crate::explorer::ViewMode::Details
+    );
+}
